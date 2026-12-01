@@ -191,6 +191,31 @@
       <div id="speed-bomb-alert" style="display:none; position:absolute; top:25%; left:50%; transform:translateX(-50%); font-family:var(--font-arcade); font-size:1.3rem; font-weight:900; background:rgba(0,0,0,0.7); padding:6px 20px; border-radius:12px; border:1px solid red;">💣 BOMB: 10.0s</div>
       <div id="serious-hazard-banner" class="serious-hazard-popup" style="display:none;"></div>
 
+      <!-- Expanded Mode Live Strip (Tournament Rank / Time Trial Delta / Police Chase Survival) -->
+      <div id="hud-mode-strip" class="hud-mode-strip hidden">
+        <span id="hud-mode-strip-title" class="mode-strip-title">🏆 مسابقه قهرمانی</span>
+        <span id="hud-mode-strip-val" class="mode-strip-val">رتبه 1 از 6</span>
+      </div>
+
+      <!-- Live Drift Telemetry Badge -->
+      <div id="hud-drift-widget" class="hud-drift-widget hidden">
+        <div class="drift-badge-label">🔥 DRIFT COMBO</div>
+        <div id="hud-drift-pts" class="drift-badge-pts">+0</div>
+        <div id="hud-drift-meta" class="drift-badge-meta">18° · x1.5</div>
+      </div>
+
+      <!-- 2D Arena Mode Objective & 30s Timeline HUD (Time-Loop Co-op & Skill Challenges) -->
+      <div id="hud-arena-panel" class="hud-arena-panel hidden">
+        <div class="arena-hud-top">
+          <div id="arena-hud-title" class="arena-hud-title">⏳ هم‌زمانی با گذشته</div>
+          <div id="arena-hud-timer" class="arena-hud-timer">30.0s</div>
+        </div>
+        <div id="arena-hud-hint" class="arena-hud-hint">با کامیون باری پل شکسته را بسازید و در دور بعد با ماشین مسابقه‌ای از روی آن بپرید!</div>
+        <div class="arena-hud-bar-outer">
+          <div id="arena-hud-bar" class="arena-hud-bar-inner" style="width:100%;"></div>
+        </div>
+      </div>
+
       <!-- Serious Driving Live Telemetry Overlay -->
       <div id="hud-serious-panel" class="hud-serious-overlay" style="display:none;">
         <div class="serious-hud-card">
@@ -382,10 +407,18 @@
             </div>
             <div class="mode-selector">
               <button class="mode-btn active" data-mode="one_way">یک‌طرفه</button>
-              <button class="mode-btn" data-mode="two_way">دو‌طرفه (امتیاز x2.5)</button>
-              <button class="mode-btn" data-mode="speed_bomb">بمب سرعت</button>
-              <button class="mode-btn mode-btn-serious" data-mode="serious_test" style="border-color:#00ff88; color:#00ff88; font-weight:700;">🎓 آزمون رانندگی جدی (Serious Game)</button>
+              <button class="mode-btn" data-mode="two_way">دو‌طرفه (x2.5)</button>
+              <button class="mode-btn" data-mode="speed_bomb">💣 بمب سرعت</button>
+              <button class="mode-btn mode-btn-police" data-mode="police_chase">🚨 فرار از پلیس</button>
+              <button class="mode-btn mode-btn-gp" data-mode="tournament_race">🏆 مسابقه قهرمانی</button>
+              <button class="mode-btn mode-btn-ghost" data-mode="time_trial">👻 رکوردزنی (Ghost)</button>
+              <button class="mode-btn mode-btn-skill" data-mode="skill_challenges">🅿️ چالش مهارتی</button>
+              <button class="mode-btn mode-btn-timeloop" data-mode="time_loop">⏳ هم‌زمانی با گذشته</button>
+              <button class="mode-btn mode-btn-serious" data-mode="serious_test">🎓 آزمون رانندگی جدی</button>
             </div>
+
+            <!-- Contextual Mode Sub-Selector (Tracks / Ghosts / Skill Challenges / Time-Loop Levels) -->
+            <div id="mode-sub-selector" class="mode-sub-selector hidden"></div>
 
             <!-- Serious Mode Highlight Notice -->
             <div id="serious-mode-notice" class="serious-notice-card" style="display:none;">
@@ -418,24 +451,28 @@
             <div class="quick-ctrl-title">🎮 کلیدهای کنترل سریع کیبورد:</div>
             <div class="quick-ctrl-tags">
               <span class="ctrl-tag"><kbd>W</kbd> گاز</span>
-              <span class="ctrl-tag"><kbd>S</kbd> ترمز</span>
+              <span class="ctrl-tag"><kbd>S</kbd> ترمز/عقب</span>
               <span class="ctrl-tag"><kbd>A</kbd><kbd>D</kbd> فرمان</span>
-              <span class="ctrl-tag"><kbd>SPACE</kbd> نیتروژن</span>
+              <span class="ctrl-tag ctrl-tag-drift"><kbd>X</kbd> دریفت</span>
+              <span class="ctrl-tag"><kbd>SPACE</kbd> نیترو/پل</span>
               <span class="ctrl-tag ctrl-tag-cyan"><kbd>SHIFT</kbd> اسلوموشن</span>
-              <span class="ctrl-tag ctrl-tag-green"><kbd>E</kbd> هک سایبری</span>
+              <span class="ctrl-tag ctrl-tag-green"><kbd>E</kbd> هک</span>
             </div>
           </div>
 
           <!-- Grid of Secondary Navigation Actions -->
           <div class="menu-action-grid">
-            <button id="btn-controls-guide" class="btn-secondary">
-              <span>🎮 راهنمای کامل (Help)</span>
+            <button id="btn-leaderboard" class="btn-secondary btn-lb-action">
+              <span>🏆 جدول رده‌بندی</span>
             </button>
             <button id="btn-garage" class="btn-secondary">
               <span>🚗 گاراژ ماشین‌ها</span>
             </button>
             <button id="btn-missions" class="btn-secondary">
-              <span>🎯 مأموریت‌ها</span>
+              <span>🎯 مأموریت روزانه/هفتگی</span>
+            </button>
+            <button id="btn-controls-guide" class="btn-secondary">
+              <span>🎮 راهنمای کنترل‌ها</span>
             </button>
             <button id="btn-settings" class="btn-secondary">
               <span>⚙️ تنظیمات</span>
@@ -443,8 +480,8 @@
             <button id="btn-outro-view" class="btn-secondary btn-outro-action">
               <span>🎬 تیتراژ و سازندگان</span>
             </button>
-            <a href="gdd.html" id="btn-open-gdd" class="btn-secondary btn-gdd-action">
-              <span>📄 سند جامع بازی (GDD)</span>
+            <a href="gdd.html" id="btn-open-gdd" class="btn-secondary btn-gdd-action" style="grid-column: span 2;">
+              <span>📄 سند جامع طراحی بازی (GDD)</span>
             </a>
           </div>
         </main>
@@ -620,18 +657,94 @@
       </div>
     </div>
 
-    <!-- Screen 3: Missions & Stats Modal -->
+    <!-- Screen 3: Missions & Daily/Weekly Challenges Modal -->
     <div id="missions-screen" class="screen-overlay hidden">
-      <div class="menu-card">
-        <h3 style="font-size:1.3rem; margin-bottom:6px; color:var(--yellow-neon)">مأموریت‌ها و دستاوردها</h3>
-        <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:14px;">چالش‌ها را به پایان برسانید و جایزه نقدی بگیرید!</p>
+      <div class="menu-card" style="max-width:560px;">
+        <h3 style="font-size:1.3rem; margin-bottom:6px; color:var(--yellow-neon)">🎯 مأموریت‌های روزانه، هفتگی و قطعات خاص</h3>
+        <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:10px;">چالش‌ها را تکمیل کنید تا سکه و قطعات تیونینگ دائمی آزاد شوند!</p>
+
+        <div class="mission-tabs">
+          <button class="mission-tab-btn active" data-mtab="all">همه</button>
+          <button class="mission-tab-btn" data-mtab="daily">☀️ روزانه</button>
+          <button class="mission-tab-btn" data-mtab="weekly">📅 هفتگی</button>
+          <button class="mission-tab-btn" data-mtab="career">🏆 دستاوردها</button>
+        </div>
 
         <div id="missions-list-container" class="missions-list"></div>
 
-        <h4 style="font-size:1rem; margin:14px 0 8px 0; text-align:right; color:var(--cyan-neon)">آمار تجمعی راننده:</h4>
+        <h4 style="font-size:0.9rem; margin:12px 0 6px 0; text-align:right; color:#00ff88">🎁 قطعات خاص آزاد شده (بونوس دائمی خودروها):</h4>
+        <div id="special-parts-strip" class="special-parts-strip"></div>
+
+        <h4 style="font-size:0.9rem; margin:12px 0 6px 0; text-align:right; color:var(--cyan-neon)">آمار تجمعی راننده:</h4>
         <div id="lifetime-stats-container" style="background:rgba(0,0,0,0.3); border-radius:12px; padding:12px; margin-bottom:14px;"></div>
 
         <button id="btn-close-missions" class="btn-secondary">بازگشت به منو</button>
+      </div>
+    </div>
+
+    <!-- Screen 3b: Global & Friends Leaderboard Modal -->
+    <div id="leaderboard-modal" class="screen-overlay hidden">
+      <div class="menu-card leaderboard-card">
+        <h3 style="font-size:1.35rem; margin-bottom:4px; color:var(--yellow-neon)">🏆 جدول رده‌بندی رانندگان (Leaderboard)</h3>
+        <p style="font-size:0.78rem; color:var(--text-dim); margin-bottom:12px;">رکوردهای خود را در تمام حالت‌ها با سایر رانندگان مقایسه کنید</p>
+
+        <div class="lb-player-name-row">
+          <label for="lb-player-name">نام راننده شما:</label>
+          <input id="lb-player-name" type="text" maxlength="24" value="رسول استواری" />
+        </div>
+
+        <div class="lb-tabs">
+          <button class="lb-tab-btn active" data-lb="highscore">🏁 امتیاز کل</button>
+          <button class="lb-tab-btn" data-lb="time_trial">👻 تایم‌ترایل</button>
+          <button class="lb-tab-btn" data-lb="drift">🔥 دریفت</button>
+          <button class="lb-tab-btn" data-lb="police_chase">🚨 فرار پلیس</button>
+          <button class="lb-tab-btn" data-lb="time_loop">⏳ هم‌زمانی</button>
+        </div>
+
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>رتبه</th>
+                <th>نام راننده</th>
+                <th>جزئیات</th>
+                <th>رکورد</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+
+        <button id="btn-close-leaderboard" class="btn-secondary" style="margin-top:12px;">بستن جدول رده‌بندی</button>
+      </div>
+    </div>
+
+    <!-- Screen 3c: Generic Mode Result / Podium / Ghost Share Modal -->
+    <div id="mode-result-modal" class="screen-overlay hidden">
+      <div class="menu-card mode-result-card">
+        <h2 id="mode-result-title" style="font-size:1.35rem; color:var(--cyan-neon); margin-bottom:6px;">🏆 پایان مسابقه</h2>
+        <p id="mode-result-subtitle" style="font-size:0.84rem; color:#cbd5e1; margin-bottom:14px;"></p>
+
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead id="mode-result-thead"></thead>
+            <tbody id="mode-result-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="ghost-share-wrap" class="ghost-share-wrap hidden">
+          <label for="ghost-share-code">👻 کد اشتراک‌گذاری سایه شما برای دوستان:</label>
+          <div class="ghost-share-row">
+            <input id="ghost-share-code" type="text" readonly />
+            <button id="btn-copy-ghost-code" class="sub-sel-import-btn">📋 کپی کد سایه</button>
+          </div>
+        </div>
+
+        <div class="mode-result-actions">
+          <button id="btn-mode-result-primary" class="btn-primary">تکرار 🔁</button>
+          <button id="btn-mode-result-lb" class="btn-secondary">🏆 جدول رده‌بندی</button>
+          <button id="btn-mode-result-home" class="btn-secondary">🏠 منوی اصلی</button>
+        </div>
       </div>
     </div>
 
@@ -843,7 +956,7 @@
       <div class="menu-card" style="max-width:320px;">
         <h3 style="font-family:var(--font-arcade); font-size:1.8rem; margin-bottom:20px;">PAUSED</h3>
         <button id="btn-resume" class="btn-primary" style="margin-bottom:12px;">ادامه مسابقه</button>
-        <button onclick="location.reload()" class="btn-secondary">خروج به منو</button>
+        <button id="btn-pause-home" class="btn-secondary">خروج به منو</button>
       </div>
     </div>
 
@@ -886,7 +999,11 @@
           </div>
           <div class="ctrl-row ctrl-highlight">
             <span class="ctrl-keys"><kbd>SPACE</kbd></span>
-            <span class="ctrl-desc">⚡ بوست نیتروژن N2O (شعله اگزوز و شتاب ۲۰۰+)</span>
+            <span class="ctrl-desc">⚡ بوست نیتروژن N2O (و ساخت پل در حالت هم‌زمانی با گذشته)</span>
+          </div>
+          <div class="ctrl-row" style="border-color: rgba(255,153,0,0.45); background: rgba(255,153,0,0.09);">
+            <span class="ctrl-keys"><kbd>X</kbd> یا <kbd>CTRL</kbd></span>
+            <span class="ctrl-desc" style="color:#ffb84d;">🔥 دریفت دستی (امتیازدهی بر اساس زاویه، سرعت و مدت زمان)</span>
           </div>
           <div class="ctrl-row ctrl-highlight-cyan">
             <span class="ctrl-keys"><kbd>SHIFT</kbd></span>
@@ -1006,6 +1123,8 @@
   <script src="js/traffic.js"></script>
   <script src="js/missions.js"></script>
   <script src="js/serious-mode.js"></script>
+  <script src="js/expanded-modes.js"></script>
+  <script src="js/arena-modes.js"></script>
   <script src="js/game.js"></script>
 
   <!-- Clear all stale caches and unregister service workers safely -->

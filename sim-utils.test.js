@@ -11,7 +11,12 @@ const {
   computeStoppingDistance,
   computeSafeDistanceThreshold,
   computeEcoTelemetry,
-  evaluateDriverSafetyGrade
+  evaluateDriverSafetyGrade,
+  computeDriftTick,
+  computeJumpBonus,
+  computeRaceStandings,
+  sampleGhostFrame,
+  evaluateParkingScore
 } = require('./js/sim-utils.js');
 
 test('clampDelta caps large frame spikes and guards invalid inputs', () => {
@@ -131,4 +136,74 @@ test('evaluateDriverSafetyGrade calculates comprehensive academic score and rati
     violationsCount: 5
   });
   assert.ok(flawed.safetyScore < 60);
+});
+
+test('computeDriftTick rewards high angle, speed, and duration', () => {
+  const idle = computeDriftTick(50, 0.4, 1.0, 0.1);
+  assert.equal(idle.active, false);
+  assert.equal(idle.pointsDelta, 0);
+
+  const active = computeDriftTick(160, 0.42, 2.5, 0.2);
+  assert.equal(active.active, true);
+  assert.ok(active.pointsDelta > 80);
+  assert.ok(active.multiplier >= 2.0);
+  assert.ok(active.distMeters > 8);
+});
+
+test('computeJumpBonus scales distance, points, and tier cleanly', () => {
+  const big = computeJumpBonus(1.8, 180);
+  assert.equal(big.distanceMeters, 90);
+  assert.equal(big.tier, 'MEGA JUMP');
+  assert.ok(big.bonusPoints > 700);
+  assert.ok(big.bonusCoins >= 7);
+});
+
+test('computeRaceStandings ranks player accurately against rivals', () => {
+  const res = computeRaceStandings(1200, [
+    { id: 'r1', name: 'آرش', dist: 1450 },
+    { id: 'r2', name: 'سارا', dist: 980 },
+    { id: 'r3', name: 'کیان', dist: 1210 }
+  ]);
+  assert.equal(res.rank, 3);
+  assert.equal(res.total, 4);
+  assert.equal(res.order[0].id, 'r1');
+});
+
+test('sampleGhostFrame interpolates x, y, angle, dist, and deployed state smoothly', () => {
+  const frames = [
+    { t: 0, x: 100, y: 500, angle: 0, dist: 0, laneNorm: 0.2, deployed: false },
+    { t: 1.0, x: 200, y: 300, angle: 0.5, dist: 100, laneNorm: 0.8, deployed: true }
+  ];
+  const mid = sampleGhostFrame(frames, 0.5);
+  assert.equal(Math.round(mid.x), 150);
+  assert.equal(Math.round(mid.y), 400);
+  assert.equal(Number(mid.angle.toFixed(2)), 0.25);
+  assert.equal(Math.round(mid.dist), 50);
+  assert.equal(mid.deployed, false);
+
+  const late = sampleGhostFrame(frames, 0.8);
+  assert.equal(late.deployed, true);
+});
+
+test('evaluateParkingScore detects clean parallel park vs crooked bump', () => {
+  const perfect = evaluateParkingScore(
+    { x: 300, y: 400 },
+    { cx: 300, cy: 400, w: 68, h: 116 },
+    0.04,
+    2,
+    0
+  );
+  assert.equal(perfect.inside, true);
+  assert.equal(perfect.parked, true);
+  assert.ok(perfect.finalScore >= 92);
+
+  const bad = evaluateParkingScore(
+    { x: 340, y: 460 },
+    { cx: 300, cy: 400, w: 68, h: 116 },
+    0.55,
+    30,
+    2
+  );
+  assert.equal(bad.parked, false);
+  assert.ok(bad.finalScore < 40);
 });

@@ -83,8 +83,10 @@ class GameEngine {
     this.isEndless = false;
     this.heatLevel = 0;
 
-    this.gameMode = 'one_way'; // 'one_way', 'two_way', 'speed_bomb', 'serious_test'
+    this.gameMode = 'one_way'; // 'one_way', 'two_way', 'speed_bomb', 'serious_test', 'police_chase', 'tournament_race', 'time_trial', 'skill_challenges', 'time_loop'
     this.seriousManager = window.SeriousDrivingManager ? new window.SeriousDrivingManager(this) : null;
+    this.expandedModes = window.ExpandedModesManager ? new window.ExpandedModesManager(this) : null;
+    this.arenaModes = window.ArenaModesManager ? new window.ArenaModesManager(this) : null;
     this.weather = 'night'; // 'night', 'rain', 'sunset'
     this.userSelectedWeather = 'night';
     this.gameState = 'menu'; // 'menu', 'playing', 'paused', 'game_over', 'garage', 'stage_clear'
@@ -143,7 +145,8 @@ class GameEngine {
       up: false,
       down: false,
       nitro: false,
-      slowmo: false
+      slowmo: false,
+      drift: false
     };
 
     this.touchSteerX = null;
@@ -565,11 +568,20 @@ class GameEngine {
     this.keys.down = false;
     this.keys.nitro = false;
     this.keys.slowmo = false;
+    this.keys.drift = false;
     this.touchSteerX = null;
   }
 
   isAnyMenuModalOpen() {
-    const ids = ['controls-modal', 'settings-screen', 'missions-screen', 'game-outro-screen', 'serious-report-modal'];
+    const ids = [
+      'controls-modal',
+      'settings-screen',
+      'missions-screen',
+      'game-outro-screen',
+      'serious-report-modal',
+      'leaderboard-modal',
+      'mode-result-modal'
+    ];
     for (let i = 0; i < ids.length; i++) {
       const el = document.getElementById(ids[i]);
       if (el && !el.classList.contains('hidden')) return true;
@@ -597,6 +609,15 @@ class GameEngine {
         return;
       }
 
+      // Ignore typing inside text inputs (Leaderboard name, Ghost import code)
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+        if (isDown && (code === 'Escape' || key === 'escape' || keyCode === 27)) {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
       // Keyboard start from title screen (when no secondary modal is open)
       if (isDown && !e.repeat && this.gameState === 'menu' && !this.isAnyMenuModalOpen()) {
         if (code === 'Enter' || code === 'Space') {
@@ -619,6 +640,8 @@ class GameEngine {
           document.getElementById('missions-screen')?.classList.add('hidden');
           document.getElementById('game-outro-screen')?.classList.add('hidden');
           document.getElementById('serious-report-modal')?.classList.add('hidden');
+          document.getElementById('leaderboard-modal')?.classList.add('hidden');
+          document.getElementById('mode-result-modal')?.classList.add('hidden');
           e.preventDefault();
           return;
         }
@@ -641,22 +664,30 @@ class GameEngine {
         this.keys.up = isDown;
         matched = true;
       }
-      // Down (Brake): ArrowDown, S, Persian 'س'
+      // Down (Brake / Reverse in Arena): ArrowDown, S, Persian 'س'
       if (code === 'ArrowDown' || code === 'KeyS' || key === 'arrowdown' || key === 'down' || key === 's' || key === 'س' || keyCode === 40 || keyCode === 83) {
         this.keys.down = isDown;
-        if (isDown && !e.repeat && this.gameState === 'playing') {
+        if (isDown && !e.repeat && this.gameState === 'playing' && !this.arenaModes?.isActive()) {
           window.soundSystem.playBrake();
         }
         matched = true;
       }
-      // Nitro: Spacebar
+      // Nitro / Arena Action: Spacebar
       if (code === 'Space' || key === ' ' || key === 'space' || key === 'spacebar' || keyCode === 32) {
         this.keys.nitro = isDown;
+        if (isDown && !e.repeat && this.gameState === 'playing' && this.arenaModes?.isActive()) {
+          this.arenaModes.triggerActionKey();
+        }
         matched = true;
       }
       // Cyber-Reflex Bullet-Time: Shift (Left/Right)
       if (code === 'ShiftLeft' || code === 'ShiftRight' || key === 'shift' || keyCode === 16) {
         this.keys.slowmo = isDown;
+        matched = true;
+      }
+      // Handbrake Drift: KeyX, ControlLeft/Right, Persian 'ط'
+      if (code === 'KeyX' || code === 'ControlLeft' || code === 'ControlRight' || key === 'x' || key === 'ط' || keyCode === 88) {
+        this.keys.drift = isDown;
         matched = true;
       }
 
@@ -667,9 +698,13 @@ class GameEngine {
           if (this.gameState === 'playing') this.honkHorn();
           matched = true;
         }
-        // Cyber-Hack / EMP: KeyE, KeyF, Persian 'ث', 'ب'
+        // Cyber-Hack / EMP / Arena Action: KeyE, KeyF, Persian 'ث', 'ب'
         if (code === 'KeyE' || key === 'e' || key === 'ث' || code === 'KeyF' || key === 'f' || key === 'ب' || keyCode === 69 || keyCode === 70) {
-          this.triggerCyberHack();
+          if (this.arenaModes?.isActive()) {
+            this.arenaModes.triggerActionKey();
+          } else {
+            this.triggerCyberHack();
+          }
           matched = true;
         }
         // Pause: KeyP, Escape
@@ -957,16 +992,81 @@ class GameEngine {
     document.getElementById('controls-modal')?.classList.add('hidden');
     document.getElementById('pause-modal')?.classList.add('hidden');
     document.getElementById('stage-clear-modal')?.classList.add('hidden');
+    document.getElementById('leaderboard-modal')?.classList.add('hidden');
+    document.getElementById('mode-result-modal')?.classList.add('hidden');
     document.getElementById('hud')?.classList.remove('hidden');
-
-    this.updateHUD();
-    this.renderMinimap();
 
     window.soundSystem.init();
     window.soundSystem.resume();
     window.soundSystem.startMusic();
 
-    this.startRaceIntroCountdown(stage);
+    // Handle 2D Top-Down Tactical Arena Modes (Time-Loop Co-op & Skill Challenges)
+    if (this.gameMode === 'time_loop' || this.gameMode === 'skill_challenges') {
+      this.clearIntroCountdown();
+      this.isIntroCountdown = false;
+      const introOverlay = document.getElementById('race-intro-overlay');
+      if (introOverlay) {
+        introOverlay.classList.add('hidden');
+        introOverlay.style.display = 'none';
+      }
+      document.getElementById('hud-drift-widget')?.classList.add('hidden');
+      document.getElementById('hud-mode-strip')?.classList.add('hidden');
+      if (this.arenaModes) {
+        this.arenaModes.start(this.gameMode);
+      }
+      return;
+    }
+
+    // Standard / Expanded Highway Modes
+    this.arenaModes?.stop();
+    document.getElementById('hud-arena-panel')?.classList.add('hidden');
+    this.expandedModes?.startSession(this.gameMode);
+
+    this.updateHUD();
+    this.renderMinimap();
+
+    const customStage = this.gameMode === 'tournament_race'
+      ? { name: `🏆 ${this.expandedModes?.getActiveCircuit()?.name || 'مسابقه قهرمانی'}` }
+      : (this.gameMode === 'time_trial'
+        ? { name: '👻 رکوردزنی با سایه (Time Trial)' }
+        : (this.gameMode === 'police_chase'
+          ? { name: '🚨 عملیات فرار از پلیس (Police Chase)' }
+          : stage));
+
+    this.startRaceIntroCountdown(customStage);
+  }
+
+  returnToMenu() {
+    this.clearIntroCountdown();
+    this.isIntroCountdown = false;
+    this.arenaModes?.stop();
+    this.clearHeldKeys();
+    this.setGameState('menu');
+
+    window.soundSystem?.stopEngine();
+    window.soundSystem?.setNitro(false);
+    window.soundSystem?.stopMusic();
+    if (window.soundSystem?.stopPoliceSiren) window.soundSystem.stopPoliceSiren();
+
+    [
+      'hud',
+      'pause-modal',
+      'game-over-screen',
+      'stage-clear-modal',
+      'mode-result-modal',
+      'leaderboard-modal',
+      'garage-screen',
+      'missions-screen',
+      'settings-screen',
+      'controls-modal',
+      'serious-report-modal',
+      'hud-mode-strip',
+      'hud-drift-widget',
+      'hud-arena-panel'
+    ].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+
+    document.getElementById('start-screen')?.classList.remove('hidden');
+    this.updateMenuStats();
   }
 
   stageComplete() {
@@ -1051,12 +1151,18 @@ class GameEngine {
     window.carManager.addCoins(this.sessionCoins);
     const isNewRecord = window.carManager.updateHighScore(this.score);
 
+    this.expandedModes?.onGameOver();
+    document.getElementById('hud-mode-strip')?.classList.add('hidden');
+    document.getElementById('hud-drift-widget')?.classList.add('hidden');
+
     window.missionManager.recordRaceEnd({
       distance: this.distance,
       sessionCoins: this.sessionCoins,
       nearMisses: this.nearMissCount,
       maxSpeed: this.player.stats.topSpeed + (this.player.isNitroActive ? 45 : 0),
-      nitroTime: this.nitroTimeUsed
+      nitroTime: this.nitroTimeUsed,
+      driftMeters: this.expandedModes?.sessionDriftMeters || 0,
+      bestJumpMeters: this.expandedModes?.bestJumpMeters || 0
     });
 
     this._gameOverTimeout = setTimeout(() => {
@@ -1401,6 +1507,12 @@ class GameEngine {
       return;
     }
 
+    // 2D Top-Down Tactical Arena Modes (Time-Loop Co-op & Skill Challenges)
+    if (this.arenaModes && this.arenaModes.isActive()) {
+      this.arenaModes.update(dt, this.keys);
+      return;
+    }
+
     // Race intro countdown idling
     if (this.isIntroCountdown) {
       this.player.speed = 0;
@@ -1606,14 +1718,25 @@ class GameEngine {
 
     this.player.invulnerableTimer = Math.max(0, (this.player.invulnerableTimer || 0) - delta);
 
-    // Dynamic Police Heat calculation
+    // Dynamic Police Heat calculation (Police Chase manages its own 3->5 escalating heat)
     const currentStage = this.STAGES[this.currentStageIndex] || this.STAGES[0];
-    this.heatLevel = window.SimUtils
-      ? window.SimUtils.computeHeatLevel(currentStage.baseHeat, this.player.speed, this.nearMissCount)
-      : Math.min(5, (currentStage.baseHeat || 0) + (this.player.speed > 135 ? 1 : 0) + (this.player.speed > 185 ? 1 : 0));
+    if (this.gameMode !== 'police_chase') {
+      this.heatLevel = window.SimUtils
+        ? window.SimUtils.computeHeatLevel(currentStage.baseHeat, this.player.speed, this.nearMissCount)
+        : Math.min(5, (currentStage.baseHeat || 0) + (this.player.speed > 135 ? 1 : 0) + (this.player.speed > 185 ? 1 : 0));
+    }
 
-    // Stage Distance & Progression check
-    if (!this.isEndless && this.gameState === 'playing') {
+    // Expanded Modes update (Drift, Jump Ramps, Police Chase, Tournament Rivals, Time Trial Ghost)
+    if (this.expandedModes) {
+      this.expandedModes.update(delta, dt, this.player, this.keys);
+      if (this.gameState !== 'playing') return;
+      // Keep drift lateral push inside guardrails
+      this.player.x = Math.max(roadLeft, Math.min(roadRight, this.player.x));
+    }
+
+    // Stage Distance & Progression check (only for classic highway campaign modes)
+    const usesCampaignStages = (this.gameMode === 'one_way' || this.gameMode === 'two_way' || this.gameMode === 'speed_bomb');
+    if (usesCampaignStages && !this.isEndless && this.gameState === 'playing') {
       const stageDist = this.distance - this.stageStartDistance;
       if (stageDist >= currentStage.targetDist && !this.stageCompleted) {
         this.stageComplete();
@@ -1666,7 +1789,9 @@ class GameEngine {
         distance: this.distance,
         nitroTime: this.nitroTimeUsed,
         sessionHacks: this.sessionHacks,
-        slowmoTime: this.slowmoTime
+        slowmoTime: this.slowmoTime,
+        driftMeters: this.expandedModes?.sessionDriftMeters || 0,
+        bestJumpMeters: this.expandedModes?.bestJumpMeters || 0
       });
       this.updateHUD();
     }
@@ -1675,6 +1800,7 @@ class GameEngine {
   }
 
   checkHazardCollisions() {
+    if (this.player.isAirborne) return;
     const hazards = window.particleSystem.hazards;
     for (let i = hazards.length - 1; i >= 0; i--) {
       const h = hazards[i];
@@ -1717,9 +1843,9 @@ class GameEngine {
         bottom: v.y + v.length * 0.5 - 5
       };
 
-      const collided = window.SimUtils
+      const collided = !this.player.isAirborne && (window.SimUtils
         ? window.SimUtils.checkBoxOverlap(pBox, vBox)
-        : (pBox.left < vBox.right && pBox.right > vBox.left && pBox.top < vBox.bottom && pBox.bottom > vBox.top);
+        : (pBox.left < vBox.right && pBox.right > vBox.left && pBox.top < vBox.bottom && pBox.bottom > vBox.top));
 
       if (collided) {
         if (!this.player.invulnerableTimer || this.player.invulnerableTimer <= 0) {
@@ -1731,6 +1857,7 @@ class GameEngine {
 
           this.player.health = Math.max(0, this.player.health - damage);
           this.player.invulnerableTimer = 0.85;
+          this.expandedModes?.cancelDriftOnCrash();
 
           this.player.vx = (this.player.x > v.x ? 320 : -320);
           this.player.speed = Math.max(25, this.player.speed * 0.65);
@@ -1992,6 +2119,13 @@ class GameEngine {
       ctx.translate(dx, dy);
     }
 
+    // 2D Top-Down Tactical Arena Renderer (Time-Loop Co-op & Skill Challenges)
+    if (this.arenaModes && this.arenaModes.isActive()) {
+      this.arenaModes.render(ctx, width, height);
+      ctx.restore();
+      return;
+    }
+
     // 1. Pre-baked Sky / Cityscape Margins
     this.renderSky(ctx, width, height);
 
@@ -2000,6 +2134,11 @@ class GameEngine {
 
     // 3. Highway Asphalt, Neon Edge Reflections & Lane Markings (Zero Clip Overdraw!)
     this.renderRoad(ctx, height);
+
+    // 3a. Expanded Modes Asphalt Overlay (Drift Skid Marks, Jump Ramps, Police Roadblocks/Spikes, Finish Line)
+    if (this.expandedModes && this.gameState === 'playing') {
+      this.expandedModes.renderRoadOverlay(ctx);
+    }
 
     // 3b. Serious Mode Safe Following Distance Overlay
     if (this.seriousManager) {
@@ -2012,17 +2151,32 @@ class GameEngine {
     // 5. Traffic Vehicles & Pickups
     this.traffic.render(ctx, this.lowSpecMode);
 
-    // 6. Player Car
+    // 5b. Tournament Rivals, Time Trial Ghost Car & Police Helicopter Searchlight
+    if (this.expandedModes && this.gameState === 'playing') {
+      this.expandedModes.renderWorldOverlay(ctx);
+    }
+
+    // 6. Player Car (with 3D Airborne Jump Arc & Shadow Separation)
     if ((this.gameState === 'playing' || this.gameState === 'menu' || this.gameState === 'outro') && this.cameraMode !== 'cam-3d-in') {
       const car = this.player.carData || window.carManager.getCurrentCar();
       const color = window.carManager.getCarColor(car.id);
       const underglow = window.carManager.getCarUnderglow(car.id);
+      const jumpZ = this.expandedModes ? (this.expandedModes.jumpZ || 0) : 0;
+
+      if (jumpZ > 2) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(this.player.x, this.player.y + 12, car.width * 0.45, car.length * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       if (this.player.invulnerableTimer > 0) {
         ctx.globalAlpha = (Math.floor(this.player.invulnerableTimer * 16) % 2 === 0) ? 0.35 : 0.95;
       }
 
-      drawCar(ctx, this.player.x, this.player.y, car.width, car.length, color, {
+      const jumpScale = 1 + jumpZ / 260;
+      const drawY = this.player.y - jumpZ * 0.45;
+      drawCar(ctx, this.player.x, drawY, car.width * jumpScale, car.length * jumpScale, color, {
         defaultColor: car.defaultColor,
         underglow: underglow,
         isBraking: this.keys.down,
@@ -2414,8 +2568,11 @@ class GameEngine {
         if (seriousNotice) {
           seriousNotice.style.display = (this.gameMode === 'serious_test') ? 'block' : 'none';
         }
+        this.renderModeSubSelector();
       });
     });
+
+    this.renderModeSubSelector();
 
     document.querySelectorAll('.weather-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2439,6 +2596,66 @@ class GameEngine {
     document.getElementById('btn-quick-missions')?.addEventListener('click', () => {
       window.missionManager.renderMissionsUI();
       document.getElementById('missions-screen')?.classList.remove('hidden');
+    });
+
+    // Leaderboard Modal Handlers
+    document.getElementById('btn-leaderboard')?.addEventListener('click', () => {
+      window.leaderboardManager?.renderModal('highscore');
+      document.getElementById('leaderboard-modal')?.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-leaderboard')?.addEventListener('click', () => {
+      document.getElementById('leaderboard-modal')?.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.leaderboardManager?.renderModal(btn.dataset.lb);
+      });
+    });
+
+    document.getElementById('lb-player-name')?.addEventListener('change', (e) => {
+      window.leaderboardManager?.setPlayerName(e.target.value);
+      const activeTab = document.querySelector('.lb-tab-btn.active')?.dataset.lb || 'highscore';
+      window.leaderboardManager?.renderModal(activeTab);
+    });
+
+    // Missions Modal Tab Handlers (All / Daily / Weekly / Career)
+    document.querySelectorAll('.mission-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.missionManager?.renderMissionsUI(btn.dataset.mtab);
+      });
+    });
+
+    // Mode Result Modal Handlers (Tournament Podium / Time Trial / Skill / Time-Loop)
+    document.getElementById('btn-mode-result-home')?.addEventListener('click', () => {
+      this.returnToMenu();
+    });
+
+    document.getElementById('btn-mode-result-lb')?.addEventListener('click', () => {
+      document.getElementById('mode-result-modal')?.classList.add('hidden');
+      const lbCat = (this.gameMode === 'time_trial' || this.gameMode === 'time_loop' || this.gameMode === 'police_chase')
+        ? this.gameMode
+        : 'highscore';
+      window.leaderboardManager?.renderModal(lbCat);
+      document.getElementById('leaderboard-modal')?.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-copy-ghost-code')?.addEventListener('click', () => {
+      const inp = document.getElementById('ghost-share-code');
+      if (inp && inp.value) {
+        inp.select();
+        try { navigator.clipboard?.writeText(inp.value); } catch (e) {}
+        const btn = document.getElementById('btn-copy-ghost-code');
+        if (btn) {
+          btn.textContent = '✅ کپی شد!';
+          setTimeout(() => { btn.textContent = '📋 کپی کد سایه'; }, 1800);
+        }
+      }
+    });
+
+    document.getElementById('btn-pause-home')?.addEventListener('click', () => {
+      this.returnToMenu();
     });
 
     document.getElementById('btn-play')?.addEventListener('click', () => {
@@ -2499,10 +2716,7 @@ class GameEngine {
     });
 
     document.getElementById('btn-go-home')?.addEventListener('click', () => {
-      document.getElementById('game-over-screen')?.classList.add('hidden');
-      document.getElementById('start-screen')?.classList.remove('hidden');
-      this.setGameState('menu');
-      this.updateMenuStats();
+      this.returnToMenu();
     });
 
     document.getElementById('btn-hud-pause')?.addEventListener('click', () => {
@@ -2595,6 +2809,138 @@ class GameEngine {
     this.renderColorPalettes();
   }
 
+  renderModeSubSelector() {
+    const box = document.getElementById('mode-sub-selector');
+    const playBtn = document.getElementById('btn-play');
+
+    const playLabels = {
+      one_way: '🏁 شروع مسابقه بزرگ (SPACE)',
+      two_way: '🏁 شروع اتوبان دو‌طرفه x2.5 (SPACE)',
+      speed_bomb: '💣 شروع چالش بمب سرعت (SPACE)',
+      serious_test: '🎓 شروع آزمون رانندگی جدی (SPACE)',
+      police_chase: '🚨 شروع عملیات فرار از پلیس (SPACE)',
+      tournament_race: '🏆 شروع مسابقه قهرمانی (SPACE)',
+      time_trial: '👻 شروع رکوردزنی با سایه (SPACE)',
+      skill_challenges: '🅿️ شروع چالش مهارتی (SPACE)',
+      time_loop: '⏳ شروع هم‌زمانی با گذشته (SPACE)'
+    };
+    if (playBtn) {
+      playBtn.innerHTML = `<span>${playLabels[this.gameMode] || playLabels.one_way}</span>`;
+    }
+
+    if (!box) return;
+    if (this.gameMode === 'tournament_race' && window.TOURNAMENT_CIRCUITS) {
+      box.classList.remove('hidden');
+      const activeId = this.expandedModes?.selectedCircuitId || 'neo_tokyo';
+      box.innerHTML = `
+        <div class="sub-sel-title">🗺️ انتخاب زمین مسابقه قهرمانی (۶ شرکت‌کننده + جایزه سکو):</div>
+        <div class="sub-sel-grid">
+          ${window.TOURNAMENT_CIRCUITS.map(c => `
+            <button class="sub-sel-btn ${c.id === activeId ? 'active' : ''}" data-circuit="${c.id}">
+              <b>${c.name}</b>
+              <small>${c.desc}</small>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      box.querySelectorAll('[data-circuit]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (this.expandedModes) this.expandedModes.selectedCircuitId = b.dataset.circuit;
+          this.renderModeSubSelector();
+        });
+      });
+    } else if (this.gameMode === 'time_trial' && window.FRIEND_GHOSTS) {
+      box.classList.remove('hidden');
+      const activeId = this.expandedModes?.selectedGhostId || 'personal';
+      const pb = this.expandedModes?.personalGhost;
+      const pbLabel = pb ? `بهترین سایه شما (${pb.timeSec}s)` : 'سایه شخصی (پیش‌فرض احسان)';
+      box.innerHTML = `
+        <div class="sub-sel-title">👻 انتخاب سایه رقیب (مسیر ۱.۸ کیلومتر):</div>
+        <div class="sub-sel-grid">
+          <button class="sub-sel-btn ${activeId === 'personal' ? 'active' : ''}" data-ghost="personal">
+            <b>🌟 ${pbLabel}</b>
+            <small>رکورد قبلی خودتان</small>
+          </button>
+          ${window.FRIEND_GHOSTS.map(g => `
+            <button class="sub-sel-btn ${activeId === g.id ? 'active' : ''}" data-ghost="${g.id}">
+              <b>👻 ${g.name}</b>
+              <small>سایه رکورد دوستان</small>
+            </button>
+          `).join('')}
+        </div>
+        <div class="ghost-import-row">
+          <input id="ghost-import-input" type="text" placeholder="کد سایه دوستتان را اینجا وارد کنید..." />
+          <button id="btn-import-ghost" class="sub-sel-import-btn">بارگذاری سایه</button>
+        </div>
+      `;
+      box.querySelectorAll('[data-ghost]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (this.expandedModes) this.expandedModes.selectedGhostId = b.dataset.ghost;
+          this.renderModeSubSelector();
+        });
+      });
+      box.querySelector('#btn-import-ghost')?.addEventListener('click', () => {
+        const inp = box.querySelector('#ghost-import-input');
+        const loaded = this.expandedModes?.importFriendGhostCode(inp?.value || '');
+        if (loaded) {
+          if (inp) inp.value = `✅ ${loaded.name} بارگذاری شد!`;
+        } else if (inp) {
+          inp.value = '⚠️ کد سایه نامعتبر است';
+        }
+      });
+    } else if (this.gameMode === 'skill_challenges' && window.SKILL_CHALLENGES) {
+      box.classList.remove('hidden');
+      const activeId = this.arenaModes?.selectedSkillId || 'parking';
+      box.innerHTML = `
+        <div class="sub-sel-title">🎯 انتخاب چالش مهارتی (نمای دقیق ۲ بعدی):</div>
+        <div class="sub-sel-grid">
+          ${window.SKILL_CHALLENGES.map(s => `
+            <button class="sub-sel-btn ${s.id === activeId ? 'active' : ''}" data-skill="${s.id}">
+              <b>${s.name}</b>
+              <small>${s.desc} (+${s.reward}💰)</small>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      box.querySelectorAll('[data-skill]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (this.arenaModes) this.arenaModes.selectedSkillId = b.dataset.skill;
+          this.renderModeSubSelector();
+        });
+      });
+    } else if (this.gameMode === 'time_loop' && window.TIMELOOP_LEVELS) {
+      box.classList.remove('hidden');
+      const activeIdx = this.arenaModes?.selectedTimeLoopLevel || 0;
+      box.innerHTML = `
+        <div class="sub-sel-title">⏳ هم‌زمانی با گذشته (Time-Loop Co-op · ۳۰ ثانیه‌ای):</div>
+        <div class="sub-sel-note">دور ۱ با کامیون باری پل شکسته را بسازید؛ دور بعدی بازی ریست می‌شود، نسخه قبلی شما همان کار را زنده تکرار می‌کند و شما با ماشین مسابقه‌ای از روی پل خودتان می‌پرید!</div>
+        <div class="sub-sel-grid">
+          ${window.TIMELOOP_LEVELS.map((lv, idx) => `
+            <button class="sub-sel-btn ${idx === activeIdx ? 'active' : ''}" data-tlevel="${idx}">
+              <b>${lv.name}</b>
+              <small>${lv.loops.length} دور همکاری با گذشته · +${lv.rewardCoins}💰</small>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      box.querySelectorAll('[data-tlevel]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (this.arenaModes) this.arenaModes.selectedTimeLoopLevel = Number(b.dataset.tlevel) || 0;
+          this.renderModeSubSelector();
+        });
+      });
+    } else if (this.gameMode === 'police_chase') {
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="sub-sel-title">🚨 عملیات فرار از پلیس (تعقیب و گریز ۵ ستاره):</div>
+        <div class="sub-sel-note">از سدهای بازرسی پلیس، تله‌های میخ و نورافکن هلیکوپتر بگریزید؛ هر ۱۲ ثانیه بقا پاداش ویژه فرار بگیرید و رکورد بقا ثبت کنید!</div>
+      `;
+    } else {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+    }
+  }
+
   updateMenuStats() {
     const coinsEl = document.getElementById('menu-coins');
     const hsEl = document.getElementById('menu-highscore');
@@ -2635,21 +2981,24 @@ class GameEngine {
       }
     } catch (e) {}
 
-    // 3. Update Right Column (Active Missions List)
+    // 3. Update Right Column (Active Daily/Weekly Missions List)
     try {
       const mContainer = document.getElementById('menu-missions-list');
       if (mContainer && window.missionManager && window.missionManager.missions) {
         const uncompleted = window.missionManager.missions.filter(m => !m.completed).slice(0, 3);
         if (uncompleted.length > 0) {
           mContainer.innerHTML = uncompleted.map(m => {
-            const pct = Math.min(100, Math.round(((m.progress || 0) / m.target) * 100));
+            const curVal = window.missionManager.getProgressValue
+              ? window.missionManager.getProgressValue(m)
+              : 0;
+            const pct = Math.min(100, Math.round((curVal / m.target) * 100));
             return `
               <div class="mini-mission-row">
                 <div class="mini-m-title-row">
                   <span class="mini-m-name">${m.title}</span>
                   <span class="mini-m-reward">+${m.reward} 💰</span>
                 </div>
-                <div class="mini-m-desc">${m.desc} (${m.progress || 0}/${m.target})</div>
+                <div class="mini-m-desc">${m.desc} (${curVal}/${m.target})</div>
                 <div class="mini-m-bar-outer"><div class="mini-m-bar-inner" style="width: ${pct}%;"></div></div>
               </div>
             `;

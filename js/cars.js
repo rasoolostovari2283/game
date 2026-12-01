@@ -402,11 +402,15 @@ class CarManager {
 
   getEffectiveStats(car) {
     const u = this.upgrades[car.id] || {};
-    const speedBoost = (u.topSpeed || 0) * 10;
-    const accelBoost = (u.accel || 0) * 0.4;
-    const handlingBoost = (u.handling || 0) * 0.35;
-    const brakingBoost = (u.braking || 0) * 0.4;
-    const nitroBoost = (u.nitro || 0) * 0.8;
+    const p = (window.missionManager && typeof window.missionManager.getPartBonuses === 'function')
+      ? window.missionManager.getPartBonuses()
+      : { topSpeed: 0, accel: 0, handling: 0, braking: 0, nitro: 0 };
+
+    const speedBoost = (u.topSpeed || 0) * 10 + (p.topSpeed || 0);
+    const accelBoost = (u.accel || 0) * 0.4 + (p.accel || 0);
+    const handlingBoost = (u.handling || 0) * 0.35 + (p.handling || 0);
+    const brakingBoost = (u.braking || 0) * 0.4 + (p.braking || 0);
+    const nitroBoost = (u.nitro || 0) * 0.8 + (p.nitro || 0);
 
     return {
       topSpeed: car.baseStats.topSpeed + speedBoost,

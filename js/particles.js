@@ -145,6 +145,24 @@ class ParticleSystem {
     }
   }
 
+  addSmoke(x, y, color = 'rgba(200, 210, 225, 0.45)') {
+    const count = this.lowSpec ? 1 : 2;
+    for (let i = 0; i < count; i++) {
+      this._pushParticle({
+        x: x + (Math.random() * 8 - 4),
+        y: y,
+        vx: (Math.random() - 0.5) * 1.8,
+        vy: 1.2 + Math.random() * 2.2,
+        size: 4 + Math.random() * 3.5,
+        maxSize: 16 + Math.random() * 6,
+        life: 0.8,
+        decay: 0.032 + Math.random() * 0.015,
+        color: color,
+        type: 'smoke'
+      });
+    }
+  }
+
   addNearMissSparks(x, y) {
     const count = this.lowSpec ? 8 : 16;
     for (let i = 0; i < count; i++) {

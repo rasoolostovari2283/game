@@ -262,6 +262,125 @@
     };
   }
 
+  // -------------------------------------------------------------
+  // DRIFT, STUNT JUMP, RACE STANDINGS, GHOST/TIME-LOOP & PARKING
+  // -------------------------------------------------------------
+
+  function computeDriftTick(speedKmh, absAngleRad, durationSec, deltaSec) {
+    const spd = Math.max(0, Number(speedKmh) || 0);
+    const angleDeg = Math.min(55, Math.abs(Number(absAngleRad) || 0) * (180 / Math.PI));
+    const dt = Math.max(0, Number(deltaSec) || 0);
+    const dur = Math.max(0, Number(durationSec) || 0);
+
+    if (spd < 65 || angleDeg < 7 || dt <= 0) {
+      return { active: false, pointsDelta: 0, multiplier: 1, angleDeg: Math.round(angleDeg), distMeters: 0 };
+    }
+
+    const multiplier = Math.min(5, Number((1 + Math.min(4, dur * 0.45 + (angleDeg / 45) * 0.8)).toFixed(2)));
+    const baseRate = (spd / 100) * (angleDeg * 1.45);
+    const pointsDelta = Math.round(baseRate * multiplier * dt * 10);
+    const distMeters = (spd / 3.6) * dt;
+
+    return {
+      active: true,
+      pointsDelta,
+      multiplier,
+      angleDeg: Math.round(angleDeg),
+      distMeters
+    };
+  }
+
+  function computeJumpBonus(airTimeSec, speedKmh) {
+    const air = Math.max(0, Number(airTimeSec) || 0);
+    const spd = Math.max(0, Number(speedKmh) || 0);
+    const distanceMeters = Math.round((spd / 3.6) * air);
+    const bonusPoints = Math.round(distanceMeters * 6 + air * 180);
+    const bonusCoins = Math.max(3, Math.round(distanceMeters / 12));
+    return {
+      distanceMeters,
+      bonusPoints,
+      bonusCoins,
+      tier: distanceMeters >= 75 ? 'MEGA JUMP' : (distanceMeters >= 45 ? 'LONG JUMP' : 'AIR JUMP')
+    };
+  }
+
+  function computeRaceStandings(playerDist, rivals = []) {
+    const list = [{ id: 'player', name: 'شما', dist: Number(playerDist) || 0, isPlayer: true }];
+    for (let i = 0; i < rivals.length; i++) {
+      const r = rivals[i];
+      list.push({ id: r.id || `r${i}`, name: r.name || `Rival ${i + 1}`, dist: Number(r.dist) || 0, isPlayer: false });
+    }
+    list.sort((a, b) => b.dist - a.dist);
+    const playerRank = list.findIndex(item => item.isPlayer) + 1;
+    return {
+      rank: playerRank,
+      total: list.length,
+      order: list
+    };
+  }
+
+  function sampleGhostFrame(frames, elapsedSec) {
+    if (!Array.isArray(frames) || frames.length === 0) return null;
+    const t = Math.max(0, Number(elapsedSec) || 0);
+    if (t <= frames[0].t) return Object.assign({}, frames[0]);
+    const last = frames[frames.length - 1];
+    if (t >= last.t) return Object.assign({}, last);
+
+    // Binary search for fast O(log n) lookup
+    let lo = 0;
+    let hi = frames.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (frames[mid].t <= t) lo = mid;
+      else hi = mid;
+    }
+
+    const a = frames[lo];
+    const b = frames[hi];
+    const span = Math.max(0.0001, b.t - a.t);
+    const alpha = Math.max(0, Math.min(1, (t - a.t) / span));
+
+    return {
+      t,
+      x: a.x + (b.x - a.x) * alpha,
+      y: a.y + (b.y - a.y) * alpha,
+      angle: a.angle + (b.angle - a.angle) * alpha,
+      dist: (a.dist || 0) + ((b.dist || 0) - (a.dist || 0)) * alpha,
+      laneNorm: (a.laneNorm || 0.5) + ((b.laneNorm || 0.5) - (a.laneNorm || 0.5)) * alpha,
+      deployed: Boolean(a.deployed || (alpha > 0.5 && b.deployed)),
+      switchPressed: Boolean(a.switchPressed || (alpha > 0.5 && b.switchPressed))
+    };
+  }
+
+  function evaluateParkingScore(carCenter, bayRect, angleRad, speedAbs, bumpCount = 0) {
+    const dx = Math.abs((carCenter.x || 0) - (bayRect.cx || 0));
+    const dy = Math.abs((carCenter.y || 0) - (bayRect.cy || 0));
+    const maxDx = Math.max(1, (bayRect.w || 64) * 0.45);
+    const maxDy = Math.max(1, (bayRect.h || 110) * 0.45);
+
+    const posScoreX = Math.max(0, 1 - dx / maxDx);
+    const posScoreY = Math.max(0, 1 - dy / maxDy);
+    const inside = dx <= maxDx * 0.65 && dy <= maxDy * 0.65;
+
+    // Normalize angle deviation from vertical (0 or PI)
+    let normAngle = Math.abs(Number(angleRad) || 0) % Math.PI;
+    if (normAngle > Math.PI * 0.5) normAngle = Math.PI - normAngle;
+    const angleDeg = normAngle * (180 / Math.PI);
+    const angleScore = Math.max(0, 1 - angleDeg / 25);
+
+    const rawAlignment = Math.round(((posScoreX * 0.42 + posScoreY * 0.38 + angleScore * 0.20) * 100));
+    const finalScore = Math.max(0, Math.min(100, rawAlignment - (Number(bumpCount) || 0) * 15));
+    const parked = inside && angleDeg <= 14 && Math.abs(Number(speedAbs) || 0) < 12;
+
+    return {
+      inside,
+      parked,
+      alignmentPct: rawAlignment,
+      finalScore,
+      angleDeg: Number(angleDeg.toFixed(1))
+    };
+  }
+
   return {
     clampDelta,
     toFrameScale,
@@ -273,6 +392,11 @@
     computeStoppingDistance,
     computeSafeDistanceThreshold,
     computeEcoTelemetry,
-    evaluateDriverSafetyGrade
+    evaluateDriverSafetyGrade,
+    computeDriftTick,
+    computeJumpBonus,
+    computeRaceStandings,
+    sampleGhostFrame,
+    evaluateParkingScore
   };
 });
