@@ -13,8 +13,56 @@
 <body data-state="title">
 
   <div id="app-container">
-    <!-- Boot Startup Intro Splash -->
-    <div id="boot-splash-intro" class="boot-splash-overlay">
+    <!-- Widescreen Cinematic Intro & Outro Video Player -->
+    <div id="cinematic-video-overlay" class="cinematic-video-overlay hidden" data-cinematic="intro">
+      <div class="cinematic-video-stage">
+        <video id="cinematic-video-el" class="cinematic-video-el" playsinline preload="auto"></video>
+        <img id="cinematic-fallback-img" class="cinematic-fallback-img hidden" alt="SHABGARD Cinematic Frame" referrerPolicy="no-referrer" />
+        <div class="cinematic-scrim-top"></div>
+        <div class="cinematic-scrim-bottom"></div>
+      </div>
+
+      <div class="cinematic-letterbox-top">
+        <div class="cinematic-top-row">
+          <span id="cinematic-chapter-label" class="cinematic-chapter-label">افتتاحیه سینمایی · SHABGARD: NEON HIGHWAY</span>
+          <span id="cinematic-timecode" class="cinematic-timecode">00:00 / 00:15</span>
+        </div>
+      </div>
+
+      <button id="cinematic-unmute-banner" class="cinematic-unmute-banner hidden" type="button">
+        🔊 برای پخش موسیقی سینمایی ویدیو کلیک کنید
+      </button>
+
+      <div id="cinematic-title-reveal" class="cinematic-title-reveal">
+        <div id="cinematic-reveal-main" class="cinematic-reveal-main">SHABGARD</div>
+        <div id="cinematic-reveal-sub" class="cinematic-reveal-sub">NEON HIGHWAY · گشت شبانه</div>
+      </div>
+
+      <div id="cinematic-subtitle-box" class="cinematic-subtitle-box">
+        <div id="cinematic-sub-kicker" class="cinematic-sub-kicker">سال ۲۰۷۷ · اتوبان نئو-توکیو</div>
+        <p id="cinematic-sub-text" class="cinematic-sub-text"></p>
+      </div>
+
+      <div class="cinematic-letterbox-bottom">
+        <div id="cinematic-progress-track" class="cinematic-progress-track" role="slider" aria-label="پیشرفت ویدیو">
+          <div id="cinematic-progress-fill" class="cinematic-progress-fill"></div>
+        </div>
+        <div class="cinematic-controls-row">
+          <div class="cinematic-ctrl-group">
+            <button id="btn-cinematic-playpause" class="cinematic-ctrl-btn" type="button">⏸ توقف</button>
+            <button id="btn-cinematic-sound" class="cinematic-ctrl-btn" type="button">🔊 صدا روشن</button>
+            <button id="btn-cinematic-replay" class="cinematic-ctrl-btn" type="button">↺ از ابتدا</button>
+          </div>
+          <button id="btn-cinematic-skip" class="cinematic-skip-btn" type="button">
+            <span id="cinematic-skip-label">ورود به منوی بازی</span>
+            <kbd>SPACE</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boot Startup Intro Splash (fallback only) -->
+    <div id="boot-splash-intro" class="boot-splash-overlay hidden">
       <div class="boot-splash-card">
         <div class="boot-glitch-badge">⚡ CYBER ARCADE ENGINE</div>
         <h1 class="boot-glitch-title" data-text="SHABGARD">SHABGARD</h1>
@@ -477,8 +525,11 @@
             <button id="btn-settings" class="btn-secondary">
               <span>⚙️ تنظیمات</span>
             </button>
+            <button id="btn-intro-view" class="btn-secondary btn-cinema-intro-action">
+              <span>🎬 ویدیو اینترو</span>
+            </button>
             <button id="btn-outro-view" class="btn-secondary btn-outro-action">
-              <span>🎬 تیتراژ و سازندگان</span>
+              <span>🎞️ ویدیو پایانی و تیتراژ</span>
             </button>
             <a href="gdd.html" id="btn-open-gdd" class="btn-secondary btn-gdd-action" style="grid-column: span 2;">
               <span>📄 سند جامع طراحی بازی (GDD)</span>
@@ -742,6 +793,7 @@
 
         <div class="mode-result-actions">
           <button id="btn-mode-result-primary" class="btn-primary">تکرار 🔁</button>
+          <button id="btn-mode-result-outro" class="btn-secondary btn-outro-action">🎬 ویدیو پایانی</button>
           <button id="btn-mode-result-lb" class="btn-secondary">🏆 جدول رده‌بندی</button>
           <button id="btn-mode-result-home" class="btn-secondary">🏠 منوی اصلی</button>
         </div>
@@ -783,6 +835,10 @@
 
         <button id="btn-go-garage" class="btn-secondary">
           <span>رفتن به گاراژ و ارتقا</span>
+        </button>
+
+        <button id="btn-gameover-outro" class="btn-secondary btn-outro-action">
+          <span>🎬 تماشای ویدیو پایانی و تیتراژ</span>
         </button>
 
         <button id="btn-go-home" class="btn-secondary">
@@ -1103,6 +1159,9 @@
         </div>
 
         <div class="outro-actions">
+          <button id="btn-outro-replay-video" class="btn-secondary btn-cinema-intro-action" style="min-width:180px;">
+            <span>🎬 پخش مجدد ویدیو پایانی</span>
+          </button>
           <button id="btn-outro-restart" class="btn-primary" style="min-width:180px;">
             <span>🔁 بازی مجدد</span>
           </button>
@@ -1125,6 +1184,7 @@
   <script src="js/serious-mode.js"></script>
   <script src="js/expanded-modes.js"></script>
   <script src="js/arena-modes.js"></script>
+  <script src="js/cinematics.js"></script>
   <script src="js/game.js"></script>
 
   <!-- Clear all stale caches and unregister service workers safely -->

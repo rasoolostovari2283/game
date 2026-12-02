@@ -20,6 +20,8 @@ const MIME_TYPES = {
   '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
   '.ogg': 'audio/ogg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2'
 };
@@ -58,22 +60,69 @@ function createAppServer(rootDir = ROOT_DIR) {
 
     const contentType = getContentType(filePath);
 
-    fs.readFile(filePath, (err, content) => {
-      if (err) {
-        const status = err.code === 'ENOENT' || err.code === 'EISDIR' ? 404 : 500;
+    fs.stat(filePath, (statErr, stats) => {
+      if (statErr || !stats.isFile()) {
+        const status = (!statErr || statErr.code === 'ENOENT' || statErr.code === 'EISDIR') ? 404 : 500;
         res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end(status === 404 ? 'Not Found' : 'Internal Server Error');
         return;
       }
+
+      const fileSize = stats.size;
+      const rangeHeader = req.headers.range;
+
+      if (rangeHeader && /^bytes=\d*-\d*$/.test(rangeHeader)) {
+        const parts = rangeHeader.replace(/bytes=/, '').split('-');
+        const start = parts[0] ? parseInt(parts[0], 10) : 0;
+        const end = parts[1] ? Math.min(parseInt(parts[1], 10), fileSize - 1) : fileSize - 1;
+
+        if (isNaN(start) || isNaN(end) || start > end || start >= fileSize) {
+          res.writeHead(416, { 'Content-Range': `bytes */${fileSize}` });
+          res.end();
+          return;
+        }
+
+        const chunkSize = end - start + 1;
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': chunkSize,
+          'Content-Type': contentType,
+          'Cache-Control': 'no-store'
+        });
+
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+
+        const stream = fs.createReadStream(filePath, { start, end });
+        stream.on('error', () => {
+          if (!res.headersSent) res.writeHead(500);
+          res.end();
+        });
+        stream.pipe(res);
+        return;
+      }
+
       res.writeHead(200, {
         'Content-Type': contentType,
+        'Content-Length': fileSize,
+        'Accept-Ranges': 'bytes',
         'Cache-Control': 'no-store'
       });
+
       if (req.method === 'HEAD') {
         res.end();
-      } else {
-        res.end(content);
+        return;
       }
+
+      const stream = fs.createReadStream(filePath);
+      stream.on('error', () => {
+        if (!res.headersSent) res.writeHead(500);
+        res.end();
+      });
+      stream.pipe(res);
     });
   });
 }

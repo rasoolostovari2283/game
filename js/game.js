@@ -600,6 +600,11 @@ class GameEngine {
       const key = (e.key || '').toLowerCase();
       const keyCode = e.keyCode || e.which || 0;
 
+      // Let CinematicManager exclusively handle keys while intro/outro video is open
+      if (window.cinematicManager?.isOpen) {
+        return;
+      }
+
       // Skip race intro countdown with Space, Enter or Escape
       const introOverlay = document.getElementById('race-intro-overlay');
       const isIntroActive = this.isIntroCountdown || (introOverlay && !introOverlay.classList.contains('hidden') && introOverlay.style.display !== 'none');
@@ -1249,29 +1254,26 @@ class GameEngine {
 
   initBootSplash() {
     const splash = document.getElementById('boot-splash-intro');
-    if (!splash) return;
-    let dismissed = false;
-    const dismiss = () => {
-      if (dismissed) return;
-      dismissed = true;
-      splash.classList.add('fade-out');
-      setTimeout(() => splash.classList.add('hidden'), 550);
-      if (window.soundSystem?.playBootSweep) {
-        window.soundSystem.playBootSweep();
-      }
-    };
+    if (splash) splash.classList.add('hidden');
 
-    splash.addEventListener('click', dismiss);
-    const onKey = (e) => {
-      if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') {
-        dismiss();
-        window.removeEventListener('keydown', onKey);
+    // Allow ?autostart=1 or ?skipintro=1 to bypass startup intro video cleanly
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('autostart') === '1' || params.get('skipintro') === '1') {
+        return;
       }
-    };
-    window.addEventListener('keydown', onKey);
+    } catch (e) {}
 
-    // Auto-fade into menu after 2.2 seconds if untouched
-    setTimeout(dismiss, 2200);
+    if (window.cinematicManager?.playIntro) {
+      window.cinematicManager.playIntro(() => {
+        if (window.soundSystem?.playBootSweep) {
+          window.soundSystem.playBootSweep();
+        }
+        if (this.gameState === 'menu' && window.soundSystem?.startMusic) {
+          window.soundSystem.startMusic();
+        }
+      });
+    }
   }
 
   startRaceIntroCountdown(stage) {
@@ -1414,11 +1416,15 @@ class GameEngine {
     }
   }
 
-  openOutro() {
+  openOutro(withVideo = true) {
     this.clearIntroCountdown();
     this.isIntroCountdown = false;
     this.setGameState('outro');
     this.clearHeldKeys();
+
+    if (this.arenaModes?.isActive?.()) {
+      this.arenaModes.stop();
+    }
 
     const screensToHide = [
       'start-screen',
@@ -1430,32 +1436,45 @@ class GameEngine {
       'pause-modal',
       'stage-clear-modal',
       'serious-report-modal',
+      'leaderboard-modal',
+      'mode-result-modal',
       'hud'
     ];
     screensToHide.forEach(id => {
       document.getElementById(id)?.classList.add('hidden');
     });
 
-    const outroScreen = document.getElementById('game-outro-screen');
-    if (outroScreen) {
-      outroScreen.classList.remove('hidden');
-      const scrollEl = outroScreen.querySelector('.outro-content-scroll');
-      if (scrollEl) scrollEl.scrollTop = 0;
-    }
-
-    // Set tranquil sunset weather for final epilogue cruise
-    this.weather = 'sunset';
-    if (window.particleSystem?.setWeather) {
-      window.particleSystem.setWeather('sunset');
-    }
-
-    if (window.soundSystem) {
-      window.soundSystem.stopEngine();
-      window.soundSystem.setNitro(false);
-      window.soundSystem.stopMusic();
-      if (window.soundSystem.playOutroChord) {
-        window.soundSystem.playOutroChord();
+    const showCreditsRoll = () => {
+      const outroScreen = document.getElementById('game-outro-screen');
+      if (outroScreen) {
+        outroScreen.classList.remove('hidden');
+        const scrollEl = outroScreen.querySelector('.outro-content-scroll');
+        if (scrollEl) scrollEl.scrollTop = 0;
       }
+
+      // Set tranquil sunset weather for final epilogue cruise
+      this.weather = 'sunset';
+      if (window.particleSystem?.setWeather) {
+        window.particleSystem.setWeather('sunset');
+      }
+
+      if (window.soundSystem) {
+        window.soundSystem.stopEngine();
+        window.soundSystem.setNitro(false);
+        window.soundSystem.stopMusic();
+        if (window.soundSystem.playOutroChord) {
+          window.soundSystem.playOutroChord();
+        }
+      }
+    };
+
+    if (withVideo && window.cinematicManager?.playOutro) {
+      document.getElementById('game-outro-screen')?.classList.add('hidden');
+      window.cinematicManager.playOutro(() => {
+        showCreditsRoll();
+      });
+    } else {
+      showCreditsRoll();
     }
   }
 
@@ -2690,8 +2709,30 @@ class GameEngine {
       document.getElementById('settings-screen')?.classList.add('hidden');
     });
 
+    document.getElementById('btn-intro-view')?.addEventListener('click', () => {
+      if (window.cinematicManager?.playIntro) {
+        window.cinematicManager.playIntro(() => {
+          if (this.gameState === 'menu' && window.soundSystem?.startMusic) {
+            window.soundSystem.startMusic();
+          }
+        });
+      }
+    });
+
     document.getElementById('btn-outro-view')?.addEventListener('click', () => {
-      this.openOutro();
+      this.openOutro(true);
+    });
+
+    document.getElementById('btn-gameover-outro')?.addEventListener('click', () => {
+      this.openOutro(true);
+    });
+
+    document.getElementById('btn-mode-result-outro')?.addEventListener('click', () => {
+      this.openOutro(true);
+    });
+
+    document.getElementById('btn-outro-replay-video')?.addEventListener('click', () => {
+      this.openOutro(true);
     });
 
     document.getElementById('btn-restart')?.addEventListener('click', () => {

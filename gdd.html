@@ -3,27 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>سند جامع طراحی بازی (GDD) — SHABGARD: Neon Highway</title>
+  <title>سند جامع طراحی بازی (GDD) نسخه ۵.۰ — SHABGARD: Neon Highway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-page: #f8fafc;
+      --bg-page: #f5f7fb;
       --bg-surface: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --ink-primary: #0f172a;
+      --bg-subtle: #eef2f7;
+      --ink-primary: #0b1220;
       --ink-secondary: #334155;
       --ink-muted: #64748b;
       --border-hairline: #e2e8f0;
       --border-strong: #cbd5e1;
-      --accent-cyan: #0369a1;
+      --accent-cyan: #0284c7;
       --accent-cyan-soft: #e0f2fe;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fef3c7;
       --accent-rose: #be185d;
-      --accent-rose-soft: #fce7f3;
+      --accent-violet: #6d28d9;
       --font-fa: 'Vazirmatn', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      --radius-lg: 14px;
+      --radius-lg: 16px;
       --radius-md: 10px;
       --radius-sm: 6px;
     }
@@ -54,13 +56,13 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 50;
       background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid var(--border-hairline);
     }
 
     .topbar-inner {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
       padding: 0 28px;
       height: 64px;
@@ -71,8 +73,8 @@
     }
 
     .brand-mark {
-      font-weight: 800;
-      font-size: 1.05rem;
+      font-weight: 900;
+      font-size: 1.04rem;
       color: var(--ink-primary);
       text-decoration: none;
       white-space: nowrap;
@@ -88,7 +90,7 @@
 
     .topbar-nav a {
       text-decoration: none;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 500;
       color: var(--ink-secondary);
       white-space: nowrap;
@@ -112,7 +114,7 @@
 
     .topbar-back-link {
       font-size: 0.85rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--ink-muted);
       text-decoration: none;
       white-space: nowrap;
@@ -126,7 +128,7 @@
     .btn-print {
       font-family: var(--font-fa);
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
       color: #ffffff;
       background: var(--ink-primary);
       border: 1px solid var(--ink-primary);
@@ -145,28 +147,30 @@
 
     /* Main Editorial Shell */
     .doc-shell {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
-      padding: 36px 28px 80px;
+      padding: 36px 28px 84px;
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
+      grid-template-columns: 248px minmax(0, 1fr);
       gap: 44px;
       align-items: start;
     }
 
-    /* Sticky Right TOC Rail (RTL: first column sits on right) */
+    /* Sticky Right TOC Rail */
     .toc-rail {
       position: sticky;
-      top: 92px;
+      top: 88px;
       padding-left: 16px;
       border-left: 1px solid var(--border-hairline);
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
     }
 
     .toc-heading {
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--ink-muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       letter-spacing: 0.02em;
     }
 
@@ -174,7 +178,7 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .toc-list a {
@@ -182,7 +186,7 @@
       align-items: baseline;
       gap: 8px;
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 500;
       color: var(--ink-secondary);
       padding: 5px 8px;
@@ -192,8 +196,9 @@
 
     .toc-list a:hover,
     .toc-list a.active {
-      background: var(--bg-subtle);
+      background: var(--accent-cyan-soft);
       color: var(--accent-cyan);
+      font-weight: 700;
     }
 
     .toc-num {
@@ -222,36 +227,36 @@
 
     .cover-kicker {
       font-size: 0.84rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--ink-muted);
       margin-bottom: 14px;
     }
 
     .cover-title {
-      font-size: clamp(2rem, 3.6vw, 2.95rem);
+      font-size: clamp(2.1rem, 3.8vw, 3.05rem);
       font-weight: 900;
-      line-height: 1.28;
+      line-height: 1.26;
       color: var(--ink-primary);
       text-wrap: balance;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .cover-title-en {
       display: block;
       font-family: var(--font-mono);
-      font-size: 1.05rem;
-      font-weight: 600;
+      font-size: 1.02rem;
+      font-weight: 700;
       color: var(--accent-cyan);
-      letter-spacing: 0.06em;
-      margin-bottom: 14px;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
       direction: ltr;
       text-align: right;
     }
 
     .cover-lead {
-      font-size: 1.06rem;
+      font-size: 1.04rem;
       color: var(--ink-secondary);
-      max-width: 68ch;
+      max-width: 72ch;
       margin-bottom: 28px;
     }
 
@@ -263,7 +268,7 @@
       padding: 20px 0;
       border-top: 1px solid var(--border-hairline);
       border-bottom: 1px solid var(--border-hairline);
-      margin-bottom: 32px;
+      margin-bottom: 28px;
     }
 
     .meta-item dt {
@@ -284,8 +289,8 @@
     .cover-team {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 36px;
+      gap: 14px;
+      margin-bottom: 34px;
     }
 
     .team-member {
@@ -297,13 +302,13 @@
 
     .team-member-name {
       font-size: 0.92rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--ink-primary);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .team-member-role {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--ink-muted);
       line-height: 1.55;
     }
@@ -311,8 +316,8 @@
     /* Chapters */
     .chapter {
       scroll-margin-top: 84px;
-      padding-top: 44px;
-      margin-top: 44px;
+      padding-top: 46px;
+      margin-top: 46px;
       border-top: 1px solid var(--border-hairline);
     }
 
@@ -350,7 +355,7 @@
       font-size: 0.96rem;
       color: var(--ink-secondary);
       margin-bottom: 14px;
-      max-width: 76ch;
+      max-width: 78ch;
     }
 
     .chapter ul, .chapter ol {
@@ -370,11 +375,11 @@
 
     /* Editorial Pull Quote */
     .pull-quote {
-      margin: 26px 0;
+      margin: 28px 0;
       padding: 20px 0;
       border-top: 1px solid var(--border-strong);
       border-bottom: 1px solid var(--border-strong);
-      font-size: 1.06rem;
+      font-size: 1.05rem;
       font-weight: 600;
       color: var(--ink-primary);
       line-height: 1.85;
@@ -384,7 +389,7 @@
     .pillar-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+      gap: 18px;
       margin: 22px 0 26px;
     }
 
@@ -393,12 +398,13 @@
       background: var(--bg-page);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
+      break-inside: avoid;
     }
 
     .pillar-idx {
       font-family: var(--font-mono);
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--accent-rose);
       margin-bottom: 6px;
     }
@@ -420,7 +426,7 @@
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px;
       margin: 24px 0 28px;
     }
 
@@ -429,10 +435,11 @@
       background: var(--bg-page);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
+      break-inside: avoid;
     }
 
     .kpi-val {
-      font-size: 1.55rem;
+      font-size: 1.48rem;
       font-weight: 800;
       color: var(--ink-primary);
       font-variant-numeric: tabular-nums;
@@ -452,7 +459,7 @@
     }
 
     .figure-frame {
-      background: #070b18;
+      background: #060a16;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
       overflow: hidden;
@@ -462,7 +469,7 @@
 
     .figure-frame:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 14px 30px rgba(11, 18, 32, 0.14);
     }
 
     .figure-frame img {
@@ -497,33 +504,6 @@
       margin: 0;
     }
 
-    .mobile-showcase {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) 260px;
-      gap: 28px;
-      align-items: center;
-      margin: 24px 0 30px;
-      padding: 24px;
-      background: var(--bg-page);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      break-inside: avoid;
-    }
-
-    .mobile-frame {
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid #0f172a;
-      background: #070b18;
-      cursor: zoom-in;
-    }
-
-    .mobile-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
     /* Clean Data Tables */
     .table-wrap {
       width: 100%;
@@ -537,7 +517,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
       background: var(--bg-surface);
     }
@@ -569,7 +549,7 @@
 
     .num-cell {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       direction: ltr;
       text-align: center;
       white-space: nowrap;
@@ -588,7 +568,7 @@
 
     kbd {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       background: var(--bg-surface);
       color: var(--ink-primary);
@@ -625,7 +605,7 @@
 
     .formula-expr {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--accent-cyan);
       direction: ltr;
       text-align: left;
@@ -659,7 +639,7 @@
       display: block;
     }
 
-    /* Stage Progression Timeline */
+    /* Stage / Circuit Progression Timeline */
     .stage-timeline {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -678,7 +658,7 @@
     .stage-num {
       font-family: var(--font-mono);
       font-size: 0.74rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--accent-cyan);
       margin-bottom: 4px;
     }
@@ -711,12 +691,12 @@
       color: var(--ink-muted);
     }
 
-    /* Lightbox Modal for Full-Resolution Screenshot Inspection */
+    /* Full-Resolution Screenshot Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: rgba(15, 23, 42, 0.9);
+      z-index: 120;
+      background: rgba(11, 18, 32, 0.92);
       display: none;
       align-items: center;
       justify-content: center;
@@ -729,7 +709,7 @@
     }
 
     .lightbox-inner {
-      max-width: 1220px;
+      max-width: 1260px;
       width: 100%;
       text-align: center;
     }
@@ -771,8 +751,7 @@
       .kpi-strip,
       .figure-grid-2,
       .formula-grid,
-      .stage-timeline,
-      .mobile-showcase {
+      .stage-timeline {
         grid-template-columns: 1fr;
       }
       .monograph {
@@ -789,7 +768,7 @@
     @media print {
       html, body {
         background: #ffffff !important;
-        font-size: 11pt;
+        font-size: 10.5pt;
       }
       .topbar,
       .toc-rail,
@@ -827,7 +806,7 @@
       .formula-card,
       .stage-card,
       .pillar-card,
-      .mobile-showcase {
+      .kpi-box {
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -843,16 +822,16 @@
   <!-- 3-Zone Editorial Top Bar -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="#cover" class="brand-mark">سند طراحی بازی شبگرد</a>
+      <a href="#cover" class="brand-mark">سند طراحی بازی شبگرد · نسخه ۵.۰</a>
       <nav class="topbar-nav" aria-label="فهرست سریع">
-        <a href="#vision">چشم‌انداز</a>
+        <a href="#cinematics">ویدیوهای سینمایی</a>
+        <a href="#modes">۹ حالت بازی</a>
+        <a href="#timeloop-skills">هم‌زمانی و مهارت</a>
         <a href="#serious-game">بازی جدی</a>
-        <a href="#cyber-mechanics">مکانیک‌ها</a>
-        <a href="#physics">فیزیک و AI</a>
-        <a href="#architecture">معماری ۱۰۰FPS</a>
+        <a href="#architecture">معماری و ۱۷ تست</a>
       </nav>
       <div class="topbar-actions">
-        <a href="/" class="topbar-back-link">اجرای بازی</a>
+        <a href="/?skipintro=1" class="topbar-back-link">بازگشت به بازی</a>
         <button type="button" class="btn-print" onclick="window.print()">چاپ / ذخیره PDF</button>
       </div>
     </div>
@@ -862,23 +841,23 @@
 
     <!-- Sticky Right Table of Contents -->
     <aside class="toc-rail" aria-label="فهرست فصل‌ها">
-      <div class="toc-heading">فهرست مطالب</div>
+      <div class="toc-heading">فهرست فصل‌های نسخه ۵.۰</div>
       <ul class="toc-list">
-        <li><a href="#cover"><span class="toc-num">۰۰</span>شناسنامه پروژه</a></li>
-        <li><a href="#vision"><span class="toc-num">۰۱</span>خلاصه اجرایی و ستون‌ها</a></li>
-        <li><a href="#loop"><span class="toc-num">۰۲</span>حلقه گیم‌پلی و جریان بازی</a></li>
-        <li><a href="#modes"><span class="toc-num">۰۳</span>حالت‌های مسابقه و مراحل</a></li>
-        <li><a href="#serious-game"><span class="toc-num">۰۴</span>شبیه‌ساز بازی جدی (SafeDrive)</a></li>
-        <li><a href="#cyber-mechanics"><span class="toc-num">۰۵</span>مکانیک‌های سایبری</a></li>
-        <li><a href="#physics"><span class="toc-num">۰۶</span>فیزیک خودرو و کنترل‌ها</a></li>
-        <li><a href="#hud"><span class="toc-num">۰۷</span>رابط کاربری و تله‌متری</a></li>
-        <li><a href="#traffic-ai"><span class="toc-num">۰۸</span>هوش مصنوعی ترافیک و پلیس</a></li>
-        <li><a href="#garage"><span class="toc-num">۰۹</span>ناوگان، گاراژ و تیونینگ</a></li>
-        <li><a href="#graphics-audio"><span class="toc-num">۱۰</span>آب‌وهوا، گرافیک و VFX</a></li>
-        <li><a href="#audio"><span class="toc-num">۱۱</span>موتور صوتی رویه‌ای</a></li>
-        <li><a href="#economy"><span class="toc-num">۱۲</span>اقتصاد و مأموریت‌ها</a></li>
-        <li><a href="#architecture"><span class="toc-num">۱۳</span>معماری و بهینه‌سازی ۱۰۰FPS</a></li>
-        <li><a href="#team"><span class="toc-num">۱۴</span>تیم توسعه و نقشه راه</a></li>
+        <li><a href="#cover"><span class="toc-num">۰۰</span>شناسنامه نسخه ۵.۰</a></li>
+        <li><a href="#vision"><span class="toc-num">۰۱</span>چشم‌انداز و ستون‌ها</a></li>
+        <li><a href="#cinematics"><span class="toc-num">۰۲</span>ویدیوهای اینترو و اوترو</a></li>
+        <li><a href="#loop"><span class="toc-num">۰۳</span>حلقه گیم‌پلی و داشبورد</a></li>
+        <li><a href="#modes"><span class="toc-num">۰۴</span>۹ حالت مسابقه و پیست‌ها</a></li>
+        <li><a href="#drift-gp"><span class="toc-num">۰۵</span>دریفت، رمپ و قهرمانی</a></li>
+        <li><a href="#police-ghost"><span class="toc-num">۰۶</span>فرار از پلیس و تایم‌ترایل</a></li>
+        <li><a href="#timeloop-skills"><span class="toc-num">۰۷</span>هم‌زمانی با گذشته و مهارت</a></li>
+        <li><a href="#serious-game"><span class="toc-num">۰۸</span>بازی جدی (SafeDrive AI)</a></li>
+        <li><a href="#physics-controls"><span class="toc-num">۰۹</span>مکانیک سایبری و کنترل‌ها</a></li>
+        <li><a href="#missions-lb"><span class="toc-num">۱۰</span>مأموریت، قطعات و رده‌بندی</a></li>
+        <li><a href="#garage"><span class="toc-num">۱۱</span>ناوگان ۵ خودرو و گاراژ</a></li>
+        <li><a href="#vfx-audio"><span class="toc-num">۱۲</span>آب‌وهوا، گرافیک و صوت</a></li>
+        <li><a href="#architecture"><span class="toc-num">۱۳</span>معماری ۱۲ ماژول و ۱۷ تست</a></li>
+        <li><a href="#team"><span class="toc-num">۱۴</span>تیم توسعه و افق آینده</a></li>
       </ul>
     </aside>
 
@@ -887,60 +866,60 @@
 
       <!-- COVER PAGE -->
       <section id="cover" class="cover">
-        <div class="cover-kicker">سند جامع طراحی بازی (Game Design Document) · پروژه درس مبانی بازی‌سازی · نسخه ۴.۰ دانشگاهی (Serious Game + 100 FPS)</div>
+        <div class="cover-kicker">سند جامع طراحی بازی (Game Design Document) · پروژه پایان‌ترم درس مبانی بازی‌سازی · نسخه ۵.۰ نهایی</div>
         <h1 class="cover-title">
-          <span class="cover-title-en">SHABGARD: NEON HIGHWAY</span>
+          <span class="cover-title-en">SHABGARD: NEON HIGHWAY · V5.0</span>
           شبگرد: بزرگراه نئونی
         </h1>
         <p class="cover-lead">
-          سند رسمی طراحی فنی، آموزشی، مکانیکی و بصری بازی «شبگرد: بزرگراه نئونی»؛ پلتفرم دوگانه آرکید-سایبرپانک و <strong>بازی جدی آموزش رانندگی تدافعی (SafeDrive Cyber-Sim)</strong>. توسعه‌یافته از صفر با HTML5 Canvas API و Web Audio API همراه با ارزیابی علمی زمان عکس‌العمل، محاسبه فیزیکی مسافت توقف، تله‌متری رانندگی سبز (Eco)، صدور کارنامه قابل چاپ استاد و موتور کش تایل جاده با نرخ ۶۰ تا ۱۰۰ FPS.
+          سند رسمی معماری فنی، مکانیکی، آموزشی و سینمایی نسخه ۵.۰ بازی «شبگرد: بزرگراه نئونی»؛ یک پلتفرم کامل رانندگی سه‌گانه شامل <strong>آرکید سایبرپانک پرسرعت</strong> (دریفت، رمپ پرش، مسابقه قهرمانی ۴ پیست، فرار از پلیس و رکوردزنی Ghost)، <strong>معمایی-تاکیتکی دوبعدی</strong> (هم‌زمانی با گذشته Time-Loop Co-op و چالش‌های مهارتی پارک دوبل و اسلالوم) و <strong>شبیه‌ساز بازی جدی رانندگی تدافعی (SafeDrive AI)</strong> همراه با ویدیوهای سینمایی اختصاصی افتتاحیه و پایانی.
         </p>
 
         <dl class="meta-grid">
           <div class="meta-item">
-            <dt>ژانر و رویکرد</dt>
-            <dd>آرکید سایبرپانک · بازی جدی آموزشی</dd>
+            <dt>نسخه و گستره</dt>
+            <dd>نسخه ۵.۰ · ۹ حالت بازی کامل</dd>
           </div>
           <div class="meta-item">
             <dt>پلتفرم‌های مقصد</dt>
             <dd>وب / PWA · ویندوز ۶۴ بیتی (Electron)</dd>
           </div>
           <div class="meta-item">
-            <dt>موتور و فناوری</dt>
-            <dd>Canvas2D اختصاصی · ES6+ · ۱۲ تست واحد</dd>
+            <dt>موتور و اعتبارسنجی</dt>
+            <dd>Canvas2D اختصاصی · ۱۲ ماژول · ۱۷ تست واحد</dd>
           </div>
           <div class="meta-item">
-            <dt>نرخ فریم هدف</dt>
-            <dd>۶۰ الی ۱۰۰ فریم پایدار + حالت توربو</dd>
+            <dt>رسانه و نرخ فریم</dt>
+            <dd>۲ ویدیوی MP4 + استریم 206 · ۶۰ الی ۱۰۰ FPS</dd>
           </div>
         </dl>
 
         <div class="cover-team">
           <div class="team-member">
             <div class="team-member-name">رسول استواری</div>
-            <div class="team-member-role">معمار موتور، حلقه بازی و مکانیک‌های سایبری</div>
+            <div class="team-member-role">معمار موتور، بازی جدی، هم‌زمانی با گذشته و سینماتیک</div>
           </div>
           <div class="team-member">
             <div class="team-member-name">احسان کاظمی</div>
-            <div class="team-member-role">فیزیک خودرو، کنترل‌ها و بسته‌بندی دسکتاپ</div>
+            <div class="team-member-role">فیزیک دریفت و پرش، پارک دوبل، کنترل‌ها و بسته‌بندی دسکتاپ</div>
           </div>
           <div class="team-member">
             <div class="team-member-name">مریم ناظم‌سادات</div>
-            <div class="team-member-role">گرافیک، سیستم ذرات، آب‌وهوا و HUD</div>
+            <div class="team-member-role">گرافیک، HUD چندلایه، سیستم ذرات، آب‌وهوا و طراحی سند</div>
           </div>
           <div class="team-member">
             <div class="team-member-name">هانیه کاویانی</div>
-            <div class="team-member-role">هوش مصنوعی ترافیک، صوت و مأموریت‌ها</div>
+            <div class="team-member-role">هوش مصنوعی رقبا و پلیس، سنتز صوت، مأموریت و رده‌بندی</div>
           </div>
         </div>
 
         <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر جلد — نمای واقعی گیم‌پلی در بزرگراه نئونی (مرحله ۱: نئون توکیو) با داشبورد تله‌متری دسکتاپ و رادار GPS">
-            <img src="docs/screenshots/02-gameplay-night.png" alt="نمای گیم‌پلی شبگرد در اتوبان شب نئونی" referrerpolicy="no-referrer">
+          <div class="figure-frame" data-zoom="تصویر جلد — سکانس افتتاحیه سینمایی (intro.mp4) با تصویرسازی نئو-توکیو ۲۰۷۷، موسیقی متن استریو و زیرنویس داستانی همگام‌سازی‌شده">
+            <img src="docs/screenshots/01-cinematic-intro.png" alt="ویدیوی افتتاحیه سینمایی بازی شبگرد نسخه ۵" referrerpolicy="no-referrer">
           </div>
           <figcaption class="figure-caption">
-            <span><strong>تصویر ۱.</strong> نمای زنده گیم‌پلی در حالت دسکتاپ عریض: تله‌متری موتور در چپ، بزرگراه ۴ بانده با نورپردازی نئونی در مرکز و رادار GPS و اسکنر سایبری در راست.</span>
-            <span>۱۴۴۰×۹۰۰ · حالت شب</span>
+            <span><strong>تصویر ۱.</strong> ویدیوی سینمایی افتتاحیه نسخه ۵.۰ (<span class="code-inline">assets/videos/intro.mp4</span>) با قاب عریض سینمایی، زیرنویس داستانی فارسی و نوار کنترل کامل ویدیو.</span>
+            <span>افتتاحیه سینمایی · ۱۴۴۰×۹۰۰</span>
           </figcaption>
         </figure>
       </section>
@@ -948,586 +927,573 @@
       <!-- CHAPTER 1 -->
       <section id="vision" class="chapter">
         <div class="chapter-kicker">فصل ۰۱</div>
-        <h2>خلاصه اجرایی، چشم‌انداز و ستون‌های طراحی</h2>
+        <h2>خلاصه اجرایی، چشم‌انداز سه‌گانه و ستون‌های طراحی</h2>
         <p>
-          <strong>شبگرد: بزرگراه نئونی (SHABGARD: Neon Highway)</strong> یک بازی اتومبیل‌رانی آرکید با ریتم سریع و فضای نئو-نوآر سایبرپانک است. بازیکن در نقش راننده گشت شبانه، با خودروهای ارتقاپذیر در اتوبان‌های چهاربانده و پرترافیک با سرعت‌های بیش از ۲۵۰ کیلومتر بر ساعت به لایی‌کشی، ثبت کمبو و فرار از تعقیب پلیس می‌پردازد.
-        </p>
-        <p>
-          برخلاف بازی‌های رانندگی دوبعدی سنتی که صرفاً به تغییر لاین محدود می‌شوند، هسته خلاقانه شبگرد بر ترکیب <strong>مکانیک‌های تاکتیکی سایبری</strong> (اتساع زمان ماتریسی و هک پالس EMP)، <strong>فیزیک پویا و واکنش‌گرا</strong> و <strong>داشبورد تله‌متری زنده</strong> استوار است؛ به‌طوری که بازیکن همزمان از هیجان آرکید و حس هدایت یک کابین مدرن بهره می‌برد.
+          <strong>شبگرد: بزرگراه نئونی نسخه ۵.۰</strong> از یک بازی رانندگی لاین‌به‌لاین فراتر رفته و به یک مجموعه جامع و چندژانری تبدیل شده است که در یک موتور سبک بدون فریم‌ورک، سه تجربه مکمل را زیر یک هویت بصری یکپارچه ارائه می‌دهد: هیجان خالص مسابقات خیابانی و تعقیب پلیس، حل معمای زمان‌محور در حالت «هم‌زمانی با گذشته» و سنجش علمی مهارت رانندگی تدافعی در «بازی جدی».
         </p>
 
         <div class="kpi-strip">
           <div class="kpi-box">
-            <div class="kpi-val">۴ حالت</div>
-            <div class="kpi-label">یک‌طرفه، دوطرفه، بمب سرعت و بازی جدی</div>
+            <div class="kpi-val">۹ حالت</div>
+            <div class="kpi-label">از آرکید و قهرمانی تا Time-Loop و بازی جدی</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-val">۵ خودرو</div>
-            <div class="kpi-label">با ارتقای ۵ مرحله‌ای و رنگ‌آمیزی</div>
+            <div class="kpi-val">۲ ویدیوی MP4</div>
+            <div class="kpi-label">افتتاحیه و پایانی با موسیقی استریو و زیرنویس</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-val">۴ مرحله</div>
-            <div class="kpi-label">داستانی + حالت بی‌پایان</div>
+            <div class="kpi-val">۴ قطعه ویژه</div>
+            <div class="kpi-label">پاداش دائمی مأموریت‌های روزانه و هفتگی</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-val">۱۲ تست واحد</div>
-            <div class="kpi-label">تضمین کیفیت فیزیک، تله‌متری و سرور</div>
+            <div class="kpi-val">۱۷ تست واحد</div>
+            <div class="kpi-label">اعتبارسنجی فیزیک، دریفت، پارک، Ghost و سرور</div>
           </div>
         </div>
 
-        <h3>ستون‌های بنیادین طراحی (Core Design Pillars)</h3>
+        <h3>ستون‌های بنیادین طراحی نسخه ۵.۰</h3>
         <div class="pillar-grid">
           <div class="pillar-card">
             <div class="pillar-idx">۰۱</div>
-            <h4>شبیه‌سازی بازی جدی (SafeDrive AI)</h4>
-            <p>ارزیابی علمی زمان عکس‌العمل (ms)، پایش قانون ۲ و ۳.۶ ثانیه فاصله ایمن، تحلیل رانندگی سبز (Eco) و صدور کارنامه قابل چاپ دانشگاهی.</p>
+            <h4>ریسک بالا، پاداش هوشمند</h4>
+            <p>ترکیب دریفت زاویه‌دار (<kbd>X</kbd>)، پرش از رمپ‌های نئونی، سبقت‌های میلی‌متری (Near Miss) و رانندگی در لاین مخالف، ضریب امتیاز و هیجان را در لحظه چندبرابر می‌کند.</p>
           </div>
           <div class="pillar-card">
             <div class="pillar-idx">۰۲</div>
-            <h4>سرعت آنی و کنترل میلی‌ثانیه‌ای</h4>
-            <p>شروع فوری مسابقه در سرعت ۸۵ km/h، پشتیبانی همزمان از کلیدهای انگلیسی، جهت‌نما و چیدمان کیبورد فارسی، به همراه فیزیک مستقل از نرخ فریم.</p>
+            <h4>نوآوری مکانیک «هم‌زمانی با گذشته»</h4>
+            <p>به‌جای رقابت با ربات‌های تکراری، بازیکن با ضبط مختصات <span class="code-inline">(x, y, angle)</span> هر فریم، در کنار نسخه‌های قبلی خودش همکاری می‌کند تا پل بسازد، دروازه لیزری باز کند و به خط پایان بپرد.</p>
           </div>
           <div class="pillar-card">
             <div class="pillar-idx">۰۳</div>
-            <h4>تصمیم‌گیری تاکتیکی سایبری</h4>
-            <p>مدیریت مخزن توان سایبری بین اسلوموشن واکنشی برای عبور از ترافیک بسته و شلیک هک/EMP برای کنار زدن خودروها یا از کار انداختن گشت پلیس.</p>
+            <h4>ارزش آموزشی و دانشگاهی (SafeDrive AI)</h4>
+            <p>ارزیابی علمی زمان عکس‌العمل (میلی‌ثانیه)، محاسبه فیزیکی مسافت توقف در جاده خشک و خیس، رعایت قانون ۲ و ۳.۶ ثانیه، تحلیل رانندگی سبز (Eco) و چاپ رسمی کارنامه راننده.</p>
           </div>
           <div class="pillar-card">
             <div class="pillar-idx">۰۴</div>
-            <h4>موتور سبک ۱۰۰ فریم بدون وابستگی</h4>
-            <p>توسعه کامل از صفر با Canvas2D و Web Audio API همراه با پیش‌پخت تایل آف‌اسکرین جاده (۰.۰۴ میلی‌ثانیه/فریم) و حالت اختصاصی توربو.</p>
+            <h4>استاندارد پروداکشن تجاری و ۱۰۰ FPS</h4>
+            <p>دارای ویدیوهای سینمایی افتتاحیه و پایانی با استریم HTTP 206، جدول رده‌بندی ۵بخشی، اشتراک کد سایه (Ghost)، پیش‌پخت تایل جاده و حالت توربو برای سیستم‌های ضعیف.</p>
           </div>
         </div>
       </section>
 
       <!-- CHAPTER 2 -->
-      <section id="loop" class="chapter">
+      <section id="cinematics" class="chapter">
         <div class="chapter-kicker">فصل ۰۲</div>
-        <h2>حلقه اصلی گیم‌پلی و ماشین وضعیت</h2>
+        <h2>تجربه سینمایی: ویدیوی افتتاحیه (Intro) و ویدیوی پایانی (Outro)</h2>
         <p>
-          ساختار پیشرفت در بازی از یک حلقه انگیزشی کوتاه‌مدت (لایی‌کشی و کمبو در لحظه) و میان‌مدت (کسب سکه، تکمیل مأموریت‌ها و ارتقای خودرو در گاراژ) تشکیل شده است. شروع سریع با کلید <kbd>Enter</kbd> یا دکمه «شروع مسابقه» اصطکاک ورود به بازی را به حداقل می‌رساند.
+          در نسخه ۵.۰، اسپلش ساده اولیه به‌طور کامل با یک <strong>پخش‌کننده سینمایی عریض (Widescreen Theater Player)</strong> در ماژول اختصاصی <span class="code-inline">js/cinematics.js</span> جایگزین شده است. هر دو ویدیوی <span class="code-inline">assets/videos/intro.mp4</span> (۱۵ ثانیه، H.264/AAC استریو) و <span class="code-inline">assets/videos/outro.mp4</span> (۱۶ ثانیه، H.264/AAC استریو) با حرکت دوربین سینمایی، انتقال‌های نرم بین صحنه‌ها و موسیقی متن سینث‌ویو اختصاصی تولید شده‌اند.
         </p>
 
-        <div class="diagram-box">
-          <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نمودار حلقه اصلی گیم‌پلی">
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
-              </marker>
-            </defs>
-            <!-- Row 1 boxes (RTL flow: right to left) -->
-            <rect x="650" y="24" width="200" height="66" rx="10" fill="#ffffff" stroke="#0369a1" stroke-width="1.8"/>
-            <text x="750" y="52" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="700" fill="#0f172a">۱. منوی اصلی و گاراژ</text>
-            <text x="750" y="73" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#64748b">انتخاب خودرو، حالت و آب‌وهوا</text>
-
-            <rect x="350" y="24" width="210" height="66" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-            <text x="455" y="52" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="700" fill="#0f172a">۲. رانندگی و لایی‌کشی</text>
-            <text x="455" y="73" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#64748b">نیترو، Near Miss و کمبو تا x5</text>
-
-            <rect x="30" y="24" width="230" height="66" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.8"/>
-            <text x="145" y="52" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="700" fill="#0f172a">۳. تاکتیک‌های سایبری</text>
-            <text x="145" y="73" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#0369a1">اسلوموشن [SHIFT] و هک EMP [E]</text>
-
-            <!-- Row 2 boxes (left to right return loop) -->
-            <rect x="30" y="182" width="230" height="72" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="1.6"/>
-            <text x="145" y="210" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="700" fill="#0f172a">۴. تعقیب پلیس و موانع</text>
-            <text x="145" y="232" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#64748b">محاصره جناحین، روغن و مدیریت HP</text>
-
-            <rect x="350" y="182" width="210" height="72" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-            <text x="455" y="210" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="700" fill="#0f172a">۵. عبور از مرحله / پایان</text>
-            <text x="455" y="232" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#64748b">ذخیره رکورد، سکه و مأموریت‌ها</text>
-
-            <rect x="650" y="182" width="200" height="72" rx="10" fill="#fce7f3" stroke="#be185d" stroke-width="1.6"/>
-            <text x="750" y="210" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="700" fill="#0f172a">۶. ارتقا و خرید خودرو</text>
-            <text x="750" y="232" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#be185d">تیونینگ ۵ شاخص + رنگ و نئون</text>
-
-            <!-- Arrows -->
-            <line x1="650" y1="57" x2="566" y2="57" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <line x1="350" y1="57" x2="266" y2="57" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <line x1="145" y1="90" x2="145" y2="176" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <line x1="260" y1="218" x2="344" y2="218" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <line x1="560" y1="218" x2="644" y2="218" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <line x1="750" y1="182" x2="750" y2="96" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-          </svg>
+        <div class="pillar-grid">
+          <div class="pillar-card">
+            <div class="pillar-idx">INTRO · 15s</div>
+            <h4>ویدیوی افتتاحیه (شروع بازی)</h4>
+            <p>پخش خودکار هنگام ورود به بازی در سه پرده: نمای هوایی بارانی نئو-توکیو ۲۰۷۷، روشن‌شدن ابرخودرو در گاراژ مخفی شبگرد و شلیک نیترو در تعقیب شبانه پلیس؛ همراه با امکان پخش مجدد از منوی اصلی.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-idx">OUTRO · 16s</div>
+            <h4>ویدیوی پایانی و تیتراژ سازندگان</h4>
+            <p>پخش در پایان مراحل و از صفحات پایان مسابقه در سه پرده: عبور از طاق نئونی خط پایان در سپیده‌دم، ایستادن کنار خودرو بر فراز خلیج و افق طلایی اتوبان؛ سپس ورود خودکار به تیتراژ تعاملی اعضای تیم.</p>
+          </div>
         </div>
 
-        <p>
-          ماشین وضعیت مرکزی بازی (<span class="code-inline">GameEngine.setGameState</span>) وضعیت‌های مجزا را مدیریت کرده و به‌صورت همگام با صفت <span class="code-inline">data-state</span> روی بدنه صفحه نگهداری می‌کند: <strong>عنوان اصلی و مرکز فرماندهی</strong> (<span class="code-inline">menu</span>)، <strong>مسابقه فعال</strong> (<span class="code-inline">playing</span>)، <strong>توقف موقت</strong> (<span class="code-inline">paused</span>)، <strong>تکمیل مرحله</strong> (<span class="code-inline">stage_clear</span>)، <strong>پایان بازی</strong> (<span class="code-inline">game_over</span>)، <strong>گاراژ</strong> (<span class="code-inline">garage</span>) و <strong>تیتراژ پایانی تعاملی</strong> (<span class="code-inline">outro</span>).
-        </p>
-
-        <p>
-          <strong>طراحی داشبورد ۳ ستونه منوی آغازین (Command Dashboard):</strong> در نسخه جدید، صفحه شروع بازی به یک مرکز فرماندهی تمام‌صفحه و باابهت ارتقا یافته است؛ در پس‌زمینه کاور سینمایی متحرک نئو-توکیو قرار دارد و محتوا در ۳ ستون شیشه‌ای با افکت بلور (Glassmorphism) چیده شده است: ستون چپ شامل مرکز پایش مأموریت‌ها و رادار زنده وضعیت اتوبان است، ستون وسط شامل لوگوی نئونی متحرک شبگرد، دکمه‌های حالت مسابقه و تنظیمات است و ستون راست شامل ویترین هولوگرافیک خودروی فعال با نورپردازی کف و خلاصه کارنامه رانندگی جدی (+A) به همراه معرفی رسمی اعضای تیم توسعه می‌باشد.
-        </p>
+        <ul>
+          <li><strong>زیرنویس داستانی همگام‌سازی‌شده:</strong> ماژول <span class="code-inline">CinematicManager</span> در ۶۰ فریم بر ثانیه مقدار <span class="code-inline">video.currentTime</span> را پایش کرده و تیتر صحنه، زیرنویس فارسی و نمایش عنوان نهایی را دقیقاً روی ثانیه هدف ظاهر می‌کند.</li>
+          <li><strong>مدیریت هوشمند صدای مرورگر:</strong> پخش بدون صدا در صورت محدودیت سیاست Autoplay مرورگر به‌صورت خودکار با دکمه برجسته «روشن کردن صدا» همراه می‌شود؛ کلیدهای <kbd>SPACE</kbd> / <kbd>ESC</kbd> برای ردکردن، <kbd>K</kbd> برای توقف و <kbd>M</kbd> برای قطع/وصل صدا فعال‌اند.</li>
+          <li><strong>استریمینگ حرفه‌ای سرور (HTTP 206):</strong> سرور محلی <span class="code-inline">server.js</span> از هدر <span class="code-inline">Range</span> و پاسخ <span class="code-inline">206 Partial Content</span> پشتیبانی می‌کند تا جابه‌جایی روی نوار زمان ویدیو بدون تأخیر انجام شود.</li>
+        </ul>
 
         <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر ۲ — داشبورد فرماندهی عریض ۳ ستونه منوی اصلی بازی شامل کاور سینمایی نئو-توکیو، پیش‌نمایش هولوگرافیک خودروی فعال، کارنامه رانندگی جدی، مأموریت‌ها، رادار ترافیک و معرفی اعضای تیم سازنده">
-            <img src="docs/screenshots/01-title-menu.png" alt="صفحه منوی اصلی پیشرفته بازی شبگرد" referrerpolicy="no-referrer">
+          <div class="figure-frame" data-zoom="تصویر ۲ — ویدیوی سینمایی پایانی (outro.mp4) هنگام عبور ابرخودرو از طاق نئونی خط پایان در طلوع آفتاب به همراه زیرنویس فارسی و نوار کنترل">
+            <img src="docs/screenshots/12-cinematic-outro.png" alt="ویدیوی سینمایی پایانی بازی شبگرد در طلوع آفتاب" referrerpolicy="no-referrer">
           </div>
           <figcaption class="figure-caption">
-            <span><strong>تصویر ۲.</strong> مرکز فرماندهی و منوی آغازین عریض ۳ ستونه (Widescreen 3-Column Command Dashboard) شامل کاور سینمایی متحرک، ویترین هولوگرافیک خودروی فعال با نورپردازی Underglow، کارنامه رانندگی جدی، مأموریت‌های فعال و اعتبار تیم سازنده.</span>
-            <span>صفحه عنوان · ۱۹۲۰×۱۰۸۰</span>
+            <span><strong>تصویر ۲.</strong> ویدیوی سینمایی پایانی (<span class="code-inline">assets/videos/outro.mp4</span>) با طیف رنگی طلایی-نارنجی سپیده‌دم، زیرنویس همگام و دکمه ورود به تیتراژ سازندگان.</span>
+            <span>سکانس پایانی · ۱۴۴۰×۹۰۰</span>
           </figcaption>
         </figure>
       </section>
 
       <!-- CHAPTER 3 -->
-      <section id="modes" class="chapter">
+      <section id="loop" class="chapter">
         <div class="chapter-kicker">فصل ۰۳</div>
-        <h2>حالت‌های مسابقه و ساختار مراحل داستانی</h2>
+        <h2>حلقه گیم‌پلی، داشبورد فرماندهی ۳ ستونه و ماشین وضعیت</h2>
+        <p>
+          منوی اصلی بازی یک <strong>داشبورد فرماندهی ۳ ستونه عریض</strong> است که در ستون راست ویترین زنده خودروی فعال و خلاصه کارنامه رانندگی جدی، در ستون وسط انتخابگر شبکه‌ای ۳×۳ برای <strong>۹ حالت بازی</strong> به همراه انتخابگر زیرمجموعه (پیست قهرمانی، سایه رقیب، چالش مهارتی یا مرحله Time-Loop)، و در ستون چپ مأموریت‌های روزانه، رادار زنده اتوبان و معرفی تیم توسعه را نمایش می‌دهد.
+        </p>
 
-        <h3>۳.۱. حالت‌های قابل انتخاب در منو</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 900 305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نمودار حلقه اصلی گیم‌پلی نسخه ۵">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+              </marker>
+            </defs>
+            <rect x="660" y="24" width="215" height="68" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="767" y="52" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#0b1220">۱. اینترو و داشبورد ۹ حالته</text>
+            <text x="767" y="74" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#64748b">انتخاب حالت، پیست، Ghost یا مرحله</text>
+
+            <rect x="345" y="24" width="225" height="68" rx="10" fill="#ffffff" stroke="#0b1220" stroke-width="1.5"/>
+            <text x="457" y="52" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#0b1220">۲. اتوبان یا میدان ۲بعدی</text>
+            <text x="457" y="74" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#64748b">دریفت، رمپ پرش، پارک یا Time-Loop</text>
+
+            <rect x="25" y="24" width="230" height="68" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="140" y="52" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#0b1220">۳. تاکتیک و ارزیابی زنده</text>
+            <text x="140" y="74" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#0284c7">اسلوموشن، EMP، رادار پلیس یا SafeDrive</text>
+
+            <rect x="25" y="188" width="230" height="74" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="1.6"/>
+            <text x="140" y="216" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#0b1220">۴. نتیجه، سکو و رده‌بندی</text>
+            <text x="140" y="238" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#64748b">پودیم، کد اشتراک سایه، کارنامه و اوترو</text>
+
+            <rect x="345" y="188" width="225" height="74" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="1.6"/>
+            <text x="457" y="216" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#0b1220">۵. مأموریت روزانه و هفتگی</text>
+            <text x="457" y="238" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#6d28d9">کسب سکه و آزادسازی ۴ قطعه تیونینگ ویژه</text>
+
+            <rect x="660" y="188" width="215" height="74" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+            <text x="767" y="216" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#0b1220">۶. گاراژ و ارتقای ناوگان</text>
+            <text x="767" y="238" text-anchor="middle" font-family="Vazirmatn" font-size="11" fill="#b45309">۵ خودرو + ارتقای ۵ سطحی + بونوس قطعات</text>
+
+            <line x1="660" y1="58" x2="576" y2="58" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="345" y1="58" x2="261" y2="58" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="140" y1="92" x2="140" y2="182" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="255" y1="225" x2="339" y2="225" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="570" y1="225" x2="654" y2="225" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="767" y1="188" x2="767" y2="98" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+          </svg>
+        </div>
+
+        <figure class="figure-plate">
+          <div class="figure-frame" data-zoom="تصویر ۳ — داشبورد ۳ ستونه نسخه ۵.۰ با نمایش شبکه ۹ حالت بازی، انتخابگر ۴ پیست مسابقه قهرمانی، کلید دریفت و دکمه‌های ویدیوی اینترو و اوترو">
+            <img src="docs/screenshots/02-title-menu-v5.png" alt="منوی اصلی ۳ ستونه نسخه ۵ بازی شبگرد" referrerpolicy="no-referrer">
+          </div>
+          <figcaption class="figure-caption">
+            <span><strong>تصویر ۳.</strong> منوی اصلی نسخه ۵.۰: نمایشگر ۹ حالت مسابقه و آزمون، انتخابگر ۴ زمین قهرمانی (اتوبان نئو-توکیو، کوهستان بارانی، صحرای غروب و بندرگاه یخی)، مأموریت‌های روزانه و دکمه‌های سینماتیک.</span>
+            <span>منوی اصلی نسخه ۵.۰ · ۱۴۴۰×۹۰۰</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- CHAPTER 4 -->
+      <section id="modes" class="chapter">
+        <div class="chapter-kicker">فصل ۰۴</div>
+        <h2>فهرست جامع ۹ حالت بازی و نقشه پیست‌ها</h2>
+        <p>
+          هسته موتور بازی در <span class="code-inline">js/game.js</span> بسته به حالت انتخاب‌شده، مسیر اجرا را به موتور اتوبان سریع (۷ حالت) یا موتور میدان تاکتیکی ۲بعدی (<span class="code-inline">js/arena-modes.js</span> برای ۲ حالت مهارتی و هم‌زمانی با گذشته) هدایت می‌کند.
+        </p>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>حالت مسابقه</th>
+                <th>ردیف</th>
+                <th>حالت بازی</th>
                 <th>شناسه فنی</th>
-                <th>قوانین و ساختار چالش</th>
-                <th>ضریب امتیاز</th>
+                <th>مکانیک و هدف اصلی</th>
+                <th>موتور / خروجی</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>یک‌طرفه (One-Way)</strong></td>
+                <td class="num-cell">01</td>
+                <td><strong>یک‌طرفه</strong></td>
                 <td class="num-cell">one_way</td>
-                <td>اتوبان چهاربانده هم‌جهت با تراکم پیش‌رونده ترافیک؛ مناسب برای تمرین لایی‌کشی و ثبت کمبوهای پیاپی.</td>
-                <td class="num-cell">x1.0</td>
+                <td>پیشرفت در ۴ مرحله داستانی + حالت بی‌پایان با ترافیک هم‌جهت، دریفت و رمپ پرش</td>
+                <td>اتوبان · x1.0</td>
               </tr>
               <tr>
-                <td><strong>دوطرفه (Two-Way)</strong></td>
+                <td class="num-cell">02</td>
+                <td><strong>دوطرفه</strong></td>
                 <td class="num-cell">two_way</td>
-                <td>دو لاین سمت چپ دارای ترافیک خلاف‌جهت (جدا شده با خط دوبل زرد). رانندگی در لاین مخالف علاوه بر امتیاز مضاعف، مأموریت «خلاف جهت مرگبار» را پر می‌کند.</td>
-                <td class="num-cell">x2.5</td>
+                <td>دو لاین خلاف‌جهت با خط دوبل زرد و پاداش ریسک مضاعف برای رانندگی در لاین مخالف</td>
+                <td>اتوبان · x2.5</td>
               </tr>
               <tr>
-                <td><strong>بمب سرعت (Speed Bomb)</strong></td>
+                <td class="num-cell">03</td>
+                <td><strong>بمب سرعت</strong></td>
                 <td class="num-cell">speed_bomb</td>
-                <td>هرگاه سرعت خودرو به زیر <span class="code-inline">75 km/h</span> برسد، شمارنده معکوس ۱۰ ثانیه‌ای بمب فعال و دوربین لرزان می‌شود؛ حفظ سرعت بالا تایمر را مجدداً شارژ می‌کند.</td>
-                <td class="num-cell">چالش بقا</td>
+                <td>افت سرعت زیر <span class="code-inline">75 km/h</span> تایمر انفجار ۱۰ ثانیه‌ای را فعال می‌کند</td>
+                <td>اتوبان · بقا</td>
               </tr>
               <tr>
-                <td><strong>آزمون رانندگی جدی (Serious Game)</strong></td>
+                <td class="num-cell">04</td>
+                <td><strong>فرار از پلیس</strong></td>
+                <td class="num-cell">police_chase</td>
+                <td>شروع فوری با ۳ تا ۵ ستاره خطر، موانع راهبندان پلیس، میخ جاده‌ای و نورافکن هلیکوپتر</td>
+                <td>اتوبان · جایزه فرار</td>
+              </tr>
+              <tr>
+                <td class="num-cell">05</td>
+                <td><strong>مسابقه قهرمانی</strong></td>
+                <td class="num-cell">tournament_race</td>
+                <td>رقابت ۶ خودرویی مقابل ۵ رقیب هوش مصنوعی نام‌دار در ۴ پیست مختلف با سکو و جوایز</td>
+                <td>اتوبان · پودیم</td>
+              </tr>
+              <tr>
+                <td class="num-cell">06</td>
+                <td><strong>رکوردزنی (Ghost)</strong></td>
+                <td class="num-cell">time_trial</td>
+                <td>کورس سرعتی ۱.۸ کیلومتری کنار سایه شفاف رکورد شخصی یا ۳ دوست + اشتراک کد Base64</td>
+                <td>اتوبان · دلتا تایمر</td>
+              </tr>
+              <tr>
+                <td class="num-cell">07</td>
+                <td><strong>چالش مهارتی</strong></td>
+                <td class="num-cell">skill_challenges</td>
+                <td>۳ آزمون تخصصی: پارک دوبل حرفه‌ای (دنده عقب)، عبور از مسیر باریک (اسلالوم) و پرش از موانع</td>
+                <td>میدان ۲بعدی · امتیاز دقت</td>
+              </tr>
+              <tr>
+                <td class="num-cell">08</td>
+                <td><strong>هم‌زمانی با گذشته</strong></td>
+                <td class="num-cell">time_loop</td>
+                <td>۳ مرحله معمایی ۳۰ ثانیه‌ای همکاری زنده با نسخه‌های ضبط‌شده قبلی خود بازیکن</td>
+                <td>میدان ۲بعدی · چنددوره</td>
+              </tr>
+              <tr>
+                <td class="num-cell">09</td>
+                <td><strong>آزمون رانندگی جدی</strong></td>
                 <td class="num-cell">serious_test</td>
-                <td>حالت تخصصی دانشگاهی برای سنجش علمی زمان عکس‌العمل در خطرات ناگهانی، رعایت قانون ۲ و ۳.۶ ثانیه فاصله ایمن، راندمان سوخت سبز (Eco-Driving) و صدور کارنامه تحلیلی قابل چاپ.</td>
-                <td class="num-cell">ارزیابی علمی (A+..C)</td>
+                <td>سنجش علمی زمان عکس‌العمل، قانون ۲ و ۳.۶ ثانیه، Eco-Driving و کارنامه رسمی قابل چاپ</td>
+                <td>اتوبان · نمره A+..C</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3>۳.۲. نقشه پیشرفت ۴ مرحله‌ای (Career Stages)</h3>
-        <p>
-          در مرحله نخست، آب‌وهوای انتخاب‌شده توسط کاربر در منو اعمال می‌شود و از مرحله دوم به بعد هر مرحله با اتمسفر، مسافت هدف و سطح تعقیب پلیس اختصاصی اجرا می‌گردد. پس از اتمام هر مرحله، بازیکن می‌تواند وارد مرحله بعد شود یا همان مرحله را در <strong>حالت بی‌پایان (Endless)</strong> ادامه دهد.
-        </p>
-
+        <h3>چهار پیست تخصصی مسابقه قهرمانی (Grand Prix Circuits)</h3>
         <div class="stage-timeline">
           <div class="stage-card">
-            <div class="stage-num">STAGE 01</div>
-            <h4>نئون توکیو</h4>
+            <div class="stage-num">CIRCUIT 01</div>
+            <h4>اتوبان نئو-توکیو</h4>
             <div class="stage-meta">
-              مسافت هدف: <strong>۱.۵ کیلومتر</strong><br>
-              هوا: شب نئونی (قابل انتخاب)<br>
-              پلیس پایه: ۰ ستاره<br>
-              پاداش: <strong>۵۰۰ سکه</strong>
+              مسافت: <strong>۲.۲ کیلومتر</strong><br>
+              هوا: شب نئونی (چسبندگی ۱۰۰٪)<br>
+              جایزه نفر اول: <strong>۱,۲۰۰ سکه</strong>
             </div>
           </div>
           <div class="stage-card">
-            <div class="stage-num">STAGE 02</div>
-            <h4>طوفان ساحلی</h4>
+            <div class="stage-num">CIRCUIT 02</div>
+            <h4>کوهستان بارانی</h4>
             <div class="stage-meta">
-              مسافت هدف: <strong>۲.۲ کیلومتر</strong><br>
-              هوا: بارانی شدید (لغزنده)<br>
-              پلیس پایه: ۱ ستاره<br>
-              پاداش: <strong>۸۰۰ سکه</strong>
+              مسافت: <strong>۲.۵ کیلومتر</strong><br>
+              هوا: باران شدید (چسبندگی ۷۵٪ · بهشت دریفت)<br>
+              جایزه نفر اول: <strong>۱,۶۰۰ سکه</strong>
             </div>
           </div>
           <div class="stage-card">
-            <div class="stage-num">STAGE 03</div>
-            <h4>تعقیب کوهستان</h4>
+            <div class="stage-num">CIRCUIT 03</div>
+            <h4>صحرای غروب سایبری</h4>
             <div class="stage-meta">
-              مسافت هدف: <strong>۳.۰ کیلومتر</strong><br>
-              هوا: غروب نئونی<br>
-              پلیس پایه: ۳ ستاره<br>
-              پاداش: <strong>۱,۲۰۰ سکه</strong>
+              مسافت: <strong>۲.۸ کیلومتر</strong><br>
+              هوا: غروب داغ (کورس سرعت بالا)<br>
+              جایزه نفر اول: <strong>۲,۰۰۰ سکه</strong>
             </div>
           </div>
           <div class="stage-card">
-            <div class="stage-num">STAGE 04</div>
-            <h4>هسته نهایی سایبر</h4>
+            <div class="stage-num">CIRCUIT 04</div>
+            <h4>بندرگاه یخی نئون</h4>
             <div class="stage-meta">
-              مسافت هدف: <strong>۴.۰ کیلومتر</strong><br>
-              هوا: شب پرخطر<br>
-              پلیس پایه: ۴ ستاره<br>
-              پاداش: <strong>۲,۵۰۰ سکه</strong>
+              مسافت: <strong>۳.۰ کیلومتر</strong><br>
+              هوا: آسفالت یخ‌زده (لغزش بالا · سخت)<br>
+              جایزه نفر اول: <strong>۲,۶۰۰ سکه</strong>
             </div>
           </div>
-        </div>
-
-        <h3>۳.۳. سیستم شمارش معکوس سینمایی و چراغ‌های مسابقه‌ای استارت (Race Start Countdown)</h3>
-        <p>
-          پیش از ورود به جریان پرسرعت مسابقه، یک سکانس شمارش معکوس ۳ ثانیه‌ای با چراغ‌های سه‌گانه متحرک و افکت مقیاس بزرگ ارقام (<span class="code-inline">isIntroCountdown</span>) اجرا می‌شود که آدرنالین اولیه مسابقه را تأمین می‌کند. در حین شمارش معکوس، دود چرخ‌های خودرو با انیمیشن ذرات شبیه‌سازی می‌شود و بازیکن می‌تواند در صورت تمایل با فشردن کلید <kbd>SPACE</kbd> یا کلیک روی صفحه، سکانس را فوراً رد کند (<span class="code-inline">skipIntroCountdown</span>) و به اتوبان وارد شود.
-        </p>
-
-        <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر ۳ — شمارش معکوس مسابقه و چراغ‌های استارت ۳-۲-۱ با انیمیشن زوم و امکان اسکیپ سریع">
-            <img src="docs/screenshots/12-start-countdown.png" alt="شمارش معکوس مسابقه و چراغ‌های استارت شبگرد" referrerpolicy="no-referrer">
-          </div>
-          <figcaption class="figure-caption">
-            <span><strong>تصویر ۳.</strong> سکانس شمارش معکوس سینمایی ۳-۲-۱ همراه با انیمیشن چراغ‌های مسابقه‌ای، انیمیشن دود استارت خودرو و قابلیت رد کردن سریع (Skip) با کلید Space.</span>
-            <span>استارت مسابقه · ۱۹۲۰×۱۰۸۰</span>
-          </figcaption>
-        </figure>
-      </section>
-
-      <!-- CHAPTER 4: SERIOUS GAME -->
-      <section id="serious-game" class="chapter">
-        <div class="chapter-kicker">فصل ۰۴</div>
-        <h2>شبیه‌ساز بازی جدی و آموزش رانندگی تدافعی (SafeDrive Cyber-Sim)</h2>
-        <p>
-          به‌منظور ارتقای پروژه از یک بازی آرکید صرف به یک <strong>بازی جدی (Serious Game)</strong> با خروجی علمی و آموزشی قابل سنجش، ماژول <span class="code-inline">SeriousDrivingManager</span> (<span class="code-inline">js/serious-mode.js</span>) بر پایه اصول استاندارد آموزش رانندگی تدافعی (Defensive Driving)، ادراک خطر (Hazard Perception) و رانندگی سبز (Eco-Driving) طراحی و پیاده‌سازی شده است.
-        </p>
-
-        <h3>۴.۱. چهار شاخص کلیدی ارزیابی علمی در حین رانندگی</h3>
-        <div class="formula-grid">
-          <div class="formula-card">
-            <div class="formula-title">۱. فیزیک مسافت توقف واقعی (<span class="code-inline">computeStoppingDistance</span>)</div>
-            <div class="formula-expr">d_total = (v · t_r) + (v² / (2 · μ · 9.81))<br>μ_dry = 0.80 · μ_sunset = 0.78 · μ_rain = 0.42</div>
-            <p class="formula-note">محاسبه دقیق مسافت واکنش ذهنی به اضافه مسافت ترمز اصطکاکی بر حسب متر؛ نشان می‌دهد چرا در هوای بارانی مسافت توقف تقریباً دو برابر می‌شود.</p>
-          </div>
-          <div class="formula-card">
-            <div class="formula-title">۲. قانون فاصله طولی ایمن (Two-Second Rule)</div>
-            <div class="formula-expr">timeGap = (weather === 'rain') ? 3.6s : 2.0s<br>safeDistPx = max(90, round((v · timeGap) · 3.2))</div>
-            <p class="formula-note">ردیابی لحظه‌ای خودروی جلویی در لاین و ترسیم کادر هوشمند رنگی روی جاده (سبز ایمن / زرد احتیاط / قرمز خطرناک) همراه با ثبت تخلف Tailgating.</p>
-          </div>
-          <div class="formula-card">
-            <div class="formula-title">۳. سنجش ادراک خطر و عکس‌العمل (Reaction Time)</div>
-            <div class="formula-expr">Interval: 7.5s · Timeout: 2.8s<br>Events: sudden_brake | cut_in</div>
-            <p class="formula-note">تزریق خودکار ترمز ناگهانی خودروی جلو یا انحراف بدون راهنما؛ اندازه‌گیری واکنش ترمز، رهاکردن گاز یا تغییر لاین با دقت میلی‌ثانیه.</p>
-          </div>
-          <div class="formula-card">
-            <div class="formula-title">۴. تله‌متری رانندگی سبز (<span class="code-inline">computeEcoTelemetry</span>)</div>
-            <div class="formula-expr">Optimal Cruise: 70–110 km/h @ 2000–3200 RPM → Eco 96%<br>Nitro Active → 24.5 L/100km · 390 g/km CO₂ (Eco 15%)</div>
-            <p class="formula-note">مدل‌سازی لحظه‌ای مصرف سوخت (لیتر بر ۱۰۰ کیلومتر) و تولید کربن متناسب با دنده، دور موتور و الگوی گاز دادن.</p>
-          </div>
-        </div>
-
-        <h3>۴.۲. فرمول امتیازدهی و صدور کارنامه دانشگاهی</h3>
-        <p>
-          در پایان آزمون (یا تصادف)، موتور ارزیابی <span class="code-inline">evaluateDriverSafetyGrade</span> نمره نهایی صلاحیت رانندگی را از ۱۰۰ با ترکیب وزن‌دار زیر محاسبه و همراه با جدول تاریخچه واکنش‌ها در قالب یک برگه رسمی قابل چاپ (<span class="code-inline">Print / PDF</span>) ارائه می‌کند:
-        </p>
-        <div class="formula-card" style="margin-bottom: 24px;">
-          <div class="formula-title">شاخص مرکب صلاحیت رانندگی تدافعی (Composite Safety Grade)</div>
-          <div class="formula-expr">Score = clamp(0.25·ReactionScore + 0.30·SafeDistancePct + 0.25·HazardSuccessRate + 0.20·EcoAvg - 4.5·Violations, 10, 100)</div>
-          <p class="formula-note">رتبه‌بندی خروجی: <strong>A+</strong> (&ge;90: راننده فوق‌حرفه‌ای و تدافعی) · <strong>A</strong> (&ge;78: هوشیار و محتاط) · <strong>B</strong> (&ge;65: متوسط شهری) · <strong>C</strong> (&lt;65: نیازمند تمرین تدافعی).</p>
-        </div>
-
-        <div class="figure-grid-2">
-          <figure class="figure-plate">
-            <div class="figure-frame" data-zoom="تصویر ۴ — نمای زنده حالت بازی جدی: پنل رانندگی سبز (Eco)، سنجش زمان عکس‌العمل میلی‌ثانیه‌ای و کادر هوشمند فاصله طولی">
-              <img src="docs/screenshots/09-serious-mode-hud.png" alt="نمای بازی جدی و تله‌متری عکس‌العمل" referrerpolicy="no-referrer">
-            </div>
-            <figcaption class="figure-caption">
-              <span><strong>تصویر ۴.</strong> اجرای زنده حالت Serious Game با ثبت واکنش ۳۱۵ میلی‌ثانیه و پایش فاصله ایمن.</span>
-            </figcaption>
-          </figure>
-          <figure class="figure-plate">
-            <div class="figure-frame" data-zoom="تصویر ۵ — کارنامه تخصصی قابل چاپ (نسخه استاد) با گرید A+، محاسبه مسافت توقف فیزیکی و لاگ خطرات">
-              <img src="docs/screenshots/10-serious-report.png" alt="کارنامه رسمی ارزیابی رانندگی تدافعی" referrerpolicy="no-referrer">
-            </div>
-            <figcaption class="figure-caption">
-              <span><strong>تصویر ۵.</strong> کارنامه رسمی تحلیلی پایان آزمون با محاسبه فیزیکی مسافت توقف و جدول لاگ خطرات.</span>
-            </figcaption>
-          </figure>
         </div>
       </section>
 
       <!-- CHAPTER 5 -->
-      <section id="cyber-mechanics" class="chapter">
+      <section id="drift-gp" class="chapter">
         <div class="chapter-kicker">فصل ۰۵</div>
-        <h2>مکانیک‌های نوآورانه سایبری (Bullet-Time و هک EMP)</h2>
+        <h2>مکانیک دریفت، رمپ‌های پرش، پاداش ریسک و مسابقه قهرمانی</h2>
         <p>
-          هر دو قابلیت سایبری از یک منبع مشترک به نام <strong>مخزن توان سایبری (Cyber Energy)</strong> با ظرفیت ۱۰۰ واحد تغذیه می‌کنند. این منبع به‌طور خودکار در زمان عدم استفاده با نرخ <span class="code-inline">+7.5 / sec</span> بازیابی می‌شود و بازیکن را به مدیریت هوشمندانه ریسک و پاداش وامی‌دارد.
+          در نسخه ۵.۰، لایه رانندگی اتوبان با دو مکانیک پویا و یک سیستم پاداش ریسک یکپارچه غنی شده است. با نگه داشتن کلید <kbd>X</kbd> (یا <kbd>Ctrl</kbd>) همزمان با فرمان <kbd>A</kbd>/<kbd>D</kbd>، خودرو وارد زاویه لغزش جانبی (Slip Angle) می‌شود، دود تایر و رد لاستیک دوتایی روی آسفالت باقی می‌گذارد و امتیاز زنده دریفت را ذخیره می‌کند؛ رهاسازی ایمن امتیاز را به حساب بازیکن واریز (Bank) کرده و تصادف آن را می‌سوزاند.
         </p>
 
-        <div class="diagram-box">
-          <svg viewBox="0 0 880 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="معماری مخزن توان سایبری">
-            <rect x="290" y="14" width="300" height="52" rx="10" fill="#0f172a"/>
-            <text x="440" y="38" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="700" fill="#ffffff">مخزن توان سایبری (ظرفیت: ۱۰۰ واحد)</text>
-            <text x="440" y="56" text-anchor="middle" font-family="Vazirmatn" font-size="10.5" fill="#7dd3fc">بازیابی خودکار: ۷.۵ واحد بر ثانیه</text>
-
-            <path d="M 380 66 L 380 92 L 220 92 L 220 112" fill="none" stroke="#0369a1" stroke-width="2"/>
-            <path d="M 500 66 L 500 92 L 660 92 L 660 112" fill="none" stroke="#be185d" stroke-width="2"/>
-
-            <rect x="40" y="112" width="360" height="104" rx="10" fill="#ffffff" stroke="#0369a1" stroke-width="1.6"/>
-            <text x="220" y="138" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#0369a1">اتساع زمان ماتریسی — کلید SHIFT</text>
-            <text x="220" y="160" text-anchor="middle" font-family="Vazirmatn" font-size="11.2" fill="#334155">مصرف ۱۸ واحد/ثانیه · افت timeScale به ۰.۳۵</text>
-            <text x="220" y="180" text-anchor="middle" font-family="Vazirmatn" font-size="11.2" fill="#334155">حفظ ۷۲٪ سرعت واکنش فرمان + رد شبح (Ghost Trail)</text>
-            <text x="220" y="200" text-anchor="middle" font-family="Vazirmatn" font-size="11.2" fill="#64748b">فیلتر صوتی پایین‌گذر و وینیت آبی پیرامونی</text>
-
-            <rect x="480" y="112" width="360" height="104" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="1.6"/>
-            <text x="660" y="138" text-anchor="middle" font-family="Vazirmatn" font-size="13" font-weight="800" fill="#be185d">هک مسیر و پالس EMP — کلید E یا F</text>
-            <text x="660" y="160" text-anchor="middle" font-family="Vazirmatn" font-size="11.2" fill="#334155">مصرف ۲۸ واحد/شلیک · قفل خودکار روی هدف جلو (۴۸۰px)</text>
-            <text x="660" y="180" text-anchor="middle" font-family="Vazirmatn" font-size="11.2" fill="#334155">ترافیک: کنار زدن به لاین ۰ یا ۳ (+۱۸۰ امتیاز، ۲ سکه)</text>
-            <text x="660" y="200" text-anchor="middle" font-family="Vazirmatn" font-size="11.2" fill="#64748b">پلیس: فلج الکتریکی ۴.۵ ثانیه‌ای + Hitstop (+۳۵۰ امتیاز، ۵ سکه)</text>
-          </svg>
+        <div class="formula-grid">
+          <div class="formula-card">
+            <div class="formula-title">فرمول امتیازدهی زنده دریفت (<span class="code-inline">computeDriftTick</span>)</div>
+            <div class="formula-expr">pts = |angleDeg| · (speed / 100) · dt · 22 · min(4, 1 + dur / 1.8)</div>
+            <p class="formula-note">بر پایه زاویه انحراف بدنه (حداقل ۸ درجه)، سرعت خودرو (حداقل ۶۵ km/h) و ضریب زنجیره مدت زمان دریفت تا سقف ×۴.</p>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">فرمول پاداش پرش از رمپ (<span class="code-inline">computeJumpBonus</span>)</div>
+            <div class="formula-expr">distM = round((speed / 3.6) · airTime · 1.15)<br>bonus = distM · 18 + (distM ≥ 75 ? 400 : 0)</div>
+            <p class="formula-note">هنگام عبور از رمپ‌های نئونی اتوبان، خودرو در محور Z اوج می‌گیرد، سایه از بدنه جدا می‌شود، در هوا از برخورد ترافیک مصون است و بر اساس مسافت پرواز پاداش می‌گیرد.</p>
+          </div>
         </div>
 
-        <ul>
-          <li><strong>اسلوموشن واکنشی (Bullet-Time):</strong> هنگام نگه داشتن <kbd>SHIFT</kbd>، زمان جهان با درون‌یابی نرم به ۳۵٪ کاهش می‌یابد اما فرمان بازیکن با ضریب <span class="code-inline">0.72 * dt</span> همچنان تیز باقی می‌ماند تا مانورهای میلی‌متری میان دو خودرو ممکن شود. همزمان رد سایبری فیروزه‌ای پشت خودرو، خط اسکن ماتریسی و تغییر گام صدای موتور فعال می‌شود.</li>
-          <li><strong>هک مسیر و پالس EMP:</strong> اسکنر سایبری به‌صورت خودکار نزدیک‌ترین خودروی مقابل را تا فاصله ۴۸۰ پیکسل قفل کرده و با کادر هولوگرافیک و خط لیزری مشخص می‌کند. شلیک <kbd>E</kbd> روی ترافیک معمولی، خودرو را به بیرونی‌ترین لاین (لاین ۰ یا ۳) هدایت می‌کند و روی گشت پلیس، پالس EMP با موج شوک حلقوی، Hitstop و ازکارافتادگی ۴.۵ ثانیه‌ای ایجاد می‌کند.</li>
-        </ul>
-
         <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر ۶ — اسلوموشن ماتریسی فعال با رد شبح (Ghost Trail)، وینیت آبی و قفل لیزری هک سایبری روی خودروی SUV">
-            <img src="docs/screenshots/03-gameplay-slowmo.png" alt="فعال‌سازی اسلوموشن ماتریسی و قفل هدف هک سایبری" referrerpolicy="no-referrer">
+          <div class="figure-frame" data-zoom="تصویر ۴ — مسابقه قهرمانی ۶ نفره در اتوبان نئو-توکیو در حال اجرای دریفت زاویه‌دار با دود لاستیک، ۵ رقیب نام‌دار هوش مصنوعی و نوار زنده رتبه‌بندی">
+            <img src="docs/screenshots/03-grand-prix-drift.png" alt="مسابقه قهرمانی ۶ نفره و دریفت زنده در شبگرد" referrerpolicy="no-referrer">
           </div>
           <figcaption class="figure-caption">
-            <span><strong>تصویر ۶.</strong> نمایش زنده مکانیک‌های سایبری: فعال‌سازی SHIFT، رد شبح خودرو در مانور <span dir="ltr">-0.99 G</span>، خط لیزری قفل هدف و وضعیت «قفل شده: هک لاین [E]» در اسکنر سمت راست.</span>
-            <span>Bullet-Time + Cyber Lock</span>
+            <span><strong>تصویر ۴.</strong> مسابقه قهرمانی در اتوبان نئو-توکیو: رقابت همزمان با ۵ رقیب نام‌دار (<span class="code-inline">آرش سایبری، سارا دریفت، کیان سرعت، پویا نئون، نیما توربو</span>)، اجرای دریفت با شتاب جانبی <span class="code-inline">+0.97G</span> و دود تایر.</span>
+            <span>مسابقه قهرمانی و دریفت · ۱۴۴۰×۹۰۰</span>
           </figcaption>
         </figure>
       </section>
 
       <!-- CHAPTER 6 -->
-      <section id="physics" class="chapter">
+      <section id="police-ghost" class="chapter">
         <div class="chapter-kicker">فصل ۰۶</div>
-        <h2>فیزیک خودرو، سامانه آسیب و نگاشت کنترل‌ها</h2>
-
-        <h3>۶.۱. مدل ریاضی حرکت و برخورد</h3>
+        <h2>حالت فرار از پلیس (Police Chase) و رکوردزنی با سایه (Time Trial)</h2>
         <p>
-          تمام محاسبات حرکتی با دلتا-تایم محدودشده (<span class="code-inline">maxDelta = 0.05s</span>) و ضریب هم‌ترازسازی ۶۰ هرتز (<span class="code-inline">dt60 = delta * 60</span>) انجام می‌شوند تا رفتار خودرو روی نمایشگرهای ۳۰، ۶۰ و ۱۴۴ هرتز کاملاً یکسان باشد.
+          حالت <strong>فرار از پلیس</strong> بازیکن را بلافاصله در سطح تعقیب ۳ تا ۵ ستاره قرار می‌دهد؛ واحدهای گشت در کنار <strong>سدهای راهبندان پلیس (Roadblocks)</strong>، <strong>نوارهای میخ جاده‌ای (Spike Strips)</strong> و <strong>پرتوی جست‌وجوگر هلیکوپتر</strong> مسیر را می‌بندند و با هر ثانیه بقا و عبور از راهبندان، جایزه فرار افزایش می‌یابد. در حالت <strong>رکوردزنی (Time Trial)</strong> نیز مسیر ۱.۸ کیلومتری به‌صورت فریم‌به‌فریم ضبط می‌شود و بازیکن می‌تواند با سایه نیمه‌شفاف بهترین رکورد شخصی یا ۳ سایه از دوستانش رقابت کند و کد سایه خود را به‌صورت رشته Base64 برای دیگران بفرستد.
+        </p>
+
+        <div class="figure-grid-2">
+          <figure class="figure-plate">
+            <div class="figure-frame" data-zoom="تصویر ۵ — حالت تخصصی فرار از پلیس با نوار زنده زمان بقا و تعداد سدهای ردشده، قفل اسکنر سایبری و فشار تعقیب بالا">
+              <img src="docs/screenshots/04-police-chase.png" alt="حالت فرار از پلیس در بازی شبگرد" referrerpolicy="no-referrer">
+            </div>
+            <figcaption class="figure-caption">
+              <span><strong>تصویر ۵.</strong> حالت فرار از پلیس با نوار زنده بقا، راهبندان و اسکنر سایبری.</span>
+            </figcaption>
+          </figure>
+          <figure class="figure-plate">
+            <div class="figure-frame" data-zoom="تصویر ۶ — حالت رکوردزنی تایم‌ترایل در حال رقابت شانه‌به‌شانه با سایه نیمه‌شفاف رقیب (GHOST) و نمایش لحظه‌ای اختلاف زمان (Delta Split)">
+              <img src="docs/screenshots/05-time-trial-ghost.png" alt="حالت رکوردزنی تایم‌ترایل همراه با سایه Ghost" referrerpolicy="no-referrer">
+            </div>
+            <figcaption class="figure-caption">
+              <span><strong>تصویر ۶.</strong> رقابت شانه‌به‌شانه با سایه رقیب (<span class="code-inline">GHOST</span>) و نمایشگر زنده دلتا تایم.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7 -->
+      <section id="timeloop-skills" class="chapter">
+        <div class="chapter-kicker">فصل ۰۷</div>
+        <h2>مکانیک «هم‌زمانی با گذشته» (Time-Loop Co-op) و چالش‌های مهارتی</h2>
+        <p>
+          یکی از متمایزترین بخش‌های معماری نسخه ۵.۰ در ماژول <span class="code-inline">js/arena-modes.js</span> پیاده‌سازی شده است؛ یک میدان دید از بالا (2D Top-Down) اختصاصی با فیزیک فرمان آکرمن و سیستم ضبط و بازپخش دقیق فریم‌ها که دو حالت معمایی و مهارتی را اجرا می‌کند:
+        </p>
+
+        <div class="pillar-grid">
+          <div class="pillar-card">
+            <div class="pillar-idx">TIME-LOOP CO-OP · ۳ مرحله</div>
+            <h4>همکاری زنده با نسخه‌های قبلی خودتان</h4>
+            <p>در دور اول با <strong>کامیون باری</strong> طی ۳۰ ثانیه به لبه دره پل شکسته می‌روید و با <kbd>SPACE</kbd> محموله پل را تخلیه می‌کنید. سپس زمان به عقب برمی‌گردد؛ نسخه گذشته شما دقیقاً همان حرکت را در پس‌زمینه تکرار می‌کند و شما با <strong>خودروی مسابقه‌ای</strong> از روی پلی که خودتان ساختید می‌پرید! در مراحل ۲ و ۳، دور سوم با کلید دروازه لیزری و رمپ پرش نهایی اضافه می‌شود.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-idx">SKILL CHALLENGES · ۳ آزمون</div>
+            <h4>چالش‌های مهارتی رانندگی</h4>
+            <p>شامل <strong>۱. پارک دوبل حرفه‌ای</strong> با دنده عقب (<kbd>S</kbd>) و ارزیابی لحظه‌ای هم‌ترازی بین دو خودروی پارک‌شده، <strong>۲. اسلالوم مسیرهای باریک</strong> بین مخروط‌های نئونی بدون برخورد، و <strong>۳. پرش از روی موانع</strong> با زمان‌بندی شتاب و رمپ‌های پشت‌سرهم.</p>
+          </div>
+        </div>
+
+        <div class="formula-grid">
+          <div class="formula-card">
+            <div class="formula-title">درون‌یابی بازپخش گذشته (<span class="code-inline">sampleGhostFrame</span>)</div>
+            <div class="formula-expr">pos(t) = lerp(frame[i], frame[i+1], α)<br>deployed = frame[i].deployed</div>
+            <p class="formula-note">مختصات <span class="code-inline">(x, y, angle)</span> و وضعیت رویدادهایی مثل ساخت پل یا فشردن کلید لیزری در هر ۰.۰۵ ثانیه ثبت و در دور بعدی با درون‌یابی خطی نرم بازپخش می‌شوند.</p>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">سنجش دقت پارک دوبل (<span class="code-inline">evaluateParkingScore</span>)</div>
+            <div class="formula-expr">align% = max(0, 100 - 1.25·dist - 2.4·|Δθ| - 12·bumps)</div>
+            <p class="formula-note">به‌محض رسیدن هم‌ترازی به بالای ۸۰٪ و توقف کامل خودرو (<span class="code-inline">|v| &lt; 8</span>) به مدت ۰.۷ ثانیه داخل کادر سبز، پارک دوبل با موفقیت و رتبه ستاره‌ای ثبت می‌شود.</p>
+          </div>
+        </div>
+
+        <div class="figure-grid-2">
+          <figure class="figure-plate">
+            <div class="figure-frame" data-zoom="تصویر ۷ — مرحله ۱ هم‌زمانی با گذشته (Time-Loop Co-op): هدایت کامیون باری به سمت منطقه زرد پل شکسته در بازه ۳۰ ثانیه‌ای">
+              <img src="docs/screenshots/06-time-loop-coop.png" alt="مکانیک هم‌زمانی با گذشته در بازی شبگرد" referrerpolicy="no-referrer">
+            </div>
+            <figcaption class="figure-caption">
+              <span><strong>تصویر ۷.</strong> مرحله ۱ «هم‌زمانی با گذشته»: دور ۱ با کامیون باری پل‌ساز و شمارنده ۳۰ ثانیه‌ای.</span>
+            </figcaption>
+          </figure>
+          <figure class="figure-plate">
+            <div class="figure-frame" data-zoom="تصویر ۸ — چالش مهارتی پارک دوبل حرفه‌ای در میدان ۲بعدی با خودروهای پارک‌شده، کادر هدف سبز و درصد زنده هم‌ترازی">
+              <img src="docs/screenshots/07-skill-parking.png" alt="چالش مهارتی پارک دوبل حرفه‌ای در بازی شبگرد" referrerpolicy="no-referrer">
+            </div>
+            <figcaption class="figure-caption">
+              <span><strong>تصویر ۸.</strong> چالش پارک دوبل حرفه‌ای: کنترل دنده عقب (<kbd>S</kbd>) و شاخص لحظه‌ای هم‌ترازی.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- CHAPTER 8 -->
+      <section id="serious-game" class="chapter">
+        <div class="chapter-kicker">فصل ۰۸</div>
+        <h2>شبیه‌ساز بازی جدی و آموزش رانندگی تدافعی (SafeDrive AI)</h2>
+        <p>
+          ماژول <span class="code-inline">SeriousDrivingManager</span> (<span class="code-inline">js/serious-mode.js</span>) استانداردهای آموزش رانندگی تدافعی، ادراک خطر ناگهانی (Hazard Perception) و رانندگی کم‌مصرف (Eco-Driving) را به‌صورت زنده پایش می‌کند و در پایان آزمون یک <strong>کارنامه تحلیلی رسمی قابل چاپ (PDF/Print)</strong> با رتبه <span class="code-inline">A+</span> تا <span class="code-inline">C</span> صادر می‌نماید.
         </p>
 
         <div class="formula-grid">
           <div class="formula-card">
-            <div class="formula-title">شتاب‌گیری و ترمز طولی</div>
-            <div class="formula-expr">accelRate = stats.accel * 32 + 25<br>brakeRate = stats.braking * 55 + 40</div>
-            <p class="formula-note">نیترو سقف سرعت را ۵۰ km/h افزایش می‌دهد و در رهاکردن گاز، خودرو با مقاومت ۱۵ واحد/ثانیه به کروز ۸۵–۹۰ km/h بازمی‌گردد.</p>
+            <div class="formula-title">مسافت توقف فیزیکی (<span class="code-inline">computeStoppingDistance</span>)</div>
+            <div class="formula-expr">d_total = (v · t_r) + (v² / (2 · μ · 9.81))<br>μ_dry = 0.80 · μ_sunset = 0.78 · μ_rain = 0.42</div>
+            <p class="formula-note">نمایش تفاوت واقعی مسافت ترمزگیری در آسفالت خشک و خیس بارانی (تقریباً دو برابر در باران).</p>
           </div>
           <div class="formula-card">
-            <div class="formula-title">فرمان‌پذیری نرم و چسبندگی باران</div>
-            <div class="formula-expr">steerSpeed = 260 + handling * 28<br>vx += (targetVx - vx) * 16 * steerDelta</div>
-            <p class="formula-note">در هوای بارانی ضریب فرمان‌پذیری به ۰.۸۵ کاهش می‌یابد و برخورد با لکه روغن، اسپین سینوسی ۰.۸ ثانیه‌ای ایجاد می‌کند.</p>
-          </div>
-          <div class="formula-card">
-            <div class="formula-title">آسیب تصادف و محافظت لحظه‌ای</div>
-            <div class="formula-expr">damage = clamp(18 + |v_p - v_t| * 0.25, 15, 55)<br>invulnerableTimer = 0.85s · hitstop = 0.055s</div>
-            <p class="formula-note">برخورد با خودروی خلاف‌جهت یا پلیس آسیب بیشتری وارد می‌کند و همراه با پرتاب عرضی، لرزش دوربین و فلش قرمز حاشیه صفحه است.</p>
-          </div>
-          <div class="formula-card">
-            <div class="formula-title">لایی‌کشی میلی‌متری (Near Miss)</div>
-            <div class="formula-expr">speed &gt; 75 &amp;&amp; 0 &le; lateralDist &lt; 22px<br>bonus = 100 * combo (combo ∈ [1..5])</div>
-            <p class="formula-note">هر لایی‌کشی در بازه ۳.۵ ثانیه کمبو را افزایش داده، ۲ سکه اهدا کرده و جرقه الکتریکی میان دو خودرو شلیک می‌کند.</p>
+            <div class="formula-title">قانون فاصله ایمن و راندمان سبز (<span class="code-inline">SafeDistance &amp; Eco</span>)</div>
+            <div class="formula-expr">d_safe = v · (rain ? 3.6s : 2.0s)<br>grade = 0.35·Reaction + 0.35·SafeDist + 0.30·Eco</div>
+            <p class="formula-note">پایش مداوم فاصله طولی از خودروی جلویی، تزریق ترمز ناگهانی ترافیک و محاسبه امتیاز ترکیبی صلاحیت رانندگی.</p>
           </div>
         </div>
 
-        <h3>۶.۲. نگاشت کامل ورودی‌های دسکتاپ و لمسی</h3>
+        <figure class="figure-plate">
+          <div class="figure-frame" data-zoom="تصویر ۹ — حالت بازی جدی (SafeDrive AI) در حین اجرا با نمایشگر زنده راندمان Eco، وضعیت مسیر پیش‌رو و زمان عکس‌العمل">
+            <img src="docs/screenshots/08-serious-mode-hud.png" alt="رابط زنده شبیه‌ساز بازی جدی SafeDrive" referrerpolicy="no-referrer">
+          </div>
+          <figcaption class="figure-caption">
+            <span><strong>تصویر ۹.</strong> رابط زنده حالت آزمون رانندگی جدی: نوار سبز رانندگی بهینه (ECO)، سنجشگر عکس‌العمل و پنل‌های تله‌متری و رادار بدون هم‌پوشانی.</span>
+            <span>آزمون بازی جدی · ۱۴۴۰×۹۰۰</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- CHAPTER 9 -->
+      <section id="physics-controls" class="chapter">
+        <div class="chapter-kicker">فصل ۰۹</div>
+        <h2>مکانیک‌های سایبری، فیزیک حرکتی و نقشه کنترل‌ها</h2>
+        <p>
+          مخزن <strong>توان سایبری (۰ تا ۱۰۰٪)</strong> دو ابزار تاکتیکی را تغذیه می‌کند: <strong>اتساع زمان ماتریسی (Bullet-Time)</strong> با <kbd>SHIFT</kbd> که سرعت جهان را به ۳۵٪ کاهش می‌دهد تا در ترافیک بسته تصمیم‌گیری کنید، و <strong>هک پالس EMP</strong> با <kbd>E</kbd> که خودروی قفل‌شده در اسکنر را به لاین کناری می‌راند یا گشت پلیس را ۵ ثانیه از کار می‌اندازد. تمامی کنترل‌ها همزمان با چیدمان کیبورد فارسی و انگلیسی کار می‌کنند.
+        </p>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>عملیات</th>
-                <th>کلید اصلی</th>
-                <th>کلید جایگزین / چیدمان فارسی</th>
-                <th>رفتار و بازخورد</th>
+                <th>کلیدهای کیبورد</th>
+                <th>عملکرد در اتوبان و میدان ۲بعدی</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>گاز و شتاب</strong></td>
-                <td class="num-cell"><kbd>W</kbd></td>
-                <td class="num-cell"><kbd>↑</kbd> · <kbd>ص</kbd></td>
-                <td>افزایش سرعت، پیشروی رو به جلوی خودرو در قاب و صعود دور موتور</td>
+                <td class="num-cell"><kbd>W</kbd> / <kbd>↑</kbd> / ص</td>
+                <td>افزایش سرعت متناسب با شتاب و قطعات ویژه نصب‌شده</td>
               </tr>
               <tr>
-                <td><strong>ترمز</strong></td>
-                <td class="num-cell"><kbd>S</kbd></td>
-                <td class="num-cell"><kbd>↓</kbd> · <kbd>س</kbd></td>
-                <td>کاهش سریع سرعت، روشن‌شدن چراغ ترمز، صدای جیر و دود لاستیک</td>
+                <td><strong>ترمز / دنده عقب</strong></td>
+                <td class="num-cell"><kbd>S</kbd> / <kbd>↓</kbd> / س</td>
+                <td>کاهش سرعت و ترمزگیری در اتوبان؛ دنده عقب واقعی در پارک دوبل و Time-Loop</td>
               </tr>
               <tr>
                 <td><strong>فرمان چپ و راست</strong></td>
-                <td class="num-cell"><kbd>A</kbd> / <kbd>D</kbd></td>
-                <td class="num-cell"><kbd>←</kbd> <kbd>→</kbd> · <kbd>ش</kbd> <kbd>ی</kbd></td>
-                <td>تغییر لاین سریع با کج‌شدن بدنه (Tilt) و کشیدن لمسی در موبایل</td>
+                <td class="num-cell"><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> / ش ی</td>
+                <td>حرکت جانبی نرم با چرخش بدنه در اتوبان و فرمان آکرمن در میدان ۲بعدی</td>
               </tr>
               <tr>
-                <td><strong>نیتروژن (N2O)</strong></td>
+                <td><strong>دریفت زاویه‌دار</strong></td>
+                <td class="num-cell"><kbd>X</kbd> / <kbd>Ctrl</kbd> / ط</td>
+                <td>ورود به زاویه لغزش، دود لاستیک، رد تایر دوتایی و امتیازدهی زنده دریفت</td>
+              </tr>
+              <tr>
+                <td><strong>نیترو / ساخت پل</strong></td>
                 <td class="num-cell"><kbd>SPACE</kbd></td>
-                <td class="num-cell">—</td>
-                <td>افزایش سقف سرعت (+۵۰ km/h)، شعله اگزوز دوگانه و وینیت صورتی</td>
+                <td>تزریق نیتروژن در اتوبان، تخلیه محموله پل در Time-Loop، و ردکردن سریع ویدیوها</td>
               </tr>
               <tr>
-                <td><strong>اسلوموشن سایبری</strong></td>
-                <td class="num-cell"><kbd>SHIFT</kbd></td>
-                <td class="num-cell">چپ یا راست</td>
-                <td>اتساع زمان ۰.۳۵x، رد شبح و تغییر فیلتر صوتی</td>
+                <td><strong>اسلوموشن و هک EMP</strong></td>
+                <td class="num-cell"><kbd>SHIFT</kbd> · <kbd>E</kbd></td>
+                <td>اتساع زمان ۳۵٪ برای لایی‌کشی دقیق و ارسال پالس هک روی خودروی هدف</td>
               </tr>
               <tr>
-                <td><strong>هک مسیر / EMP</strong></td>
-                <td class="num-cell"><kbd>E</kbd></td>
-                <td class="num-cell"><kbd>F</kbd> · <kbd>ث</kbd> <kbd>ب</kbd></td>
-                <td>کنار زدن خودروی هدف یا غیرفعال‌سازی الکتریکی گشت پلیس</td>
-              </tr>
-              <tr>
-                <td><strong>بوق اضطراری</strong></td>
-                <td class="num-cell"><kbd>H</kbd></td>
-                <td class="num-cell"><kbd>ا</kbd></td>
-                <td>هشدار صوتی و تحریک خودروهای جلویی به تغییر لاین</td>
-              </tr>
-              <tr>
-                <td><strong>تغییر دوربین</strong></td>
-                <td class="num-cell"><kbd>C</kbd></td>
-                <td class="num-cell"><kbd>ز</kbd> / دکمه 🎥</td>
-                <td>چرخش بین دید سه‌بعدی تعقیبی (پیش‌فرض)، دید بالا (2D) و دید داخل کابین</td>
-              </tr>
-              <tr>
-                <td><strong>حالت عملکرد توربو (سبک)</strong></td>
-                <td class="num-cell"><kbd>L</kbd></td>
-                <td class="num-cell">دکمه ⚡ روی HUD</td>
-                <td>جابه‌جایی آنی بین رندر باکیفیت کامل و حالت فوق‌سبک سیستم‌های ضعیف</td>
-              </tr>
-              <tr>
-                <td><strong>توقف / شروع سریع</strong></td>
-                <td class="num-cell"><kbd>P</kbd> / <kbd>ESC</kbd></td>
-                <td class="num-cell"><kbd>Enter</kbd> در منو</td>
-                <td>توقف تک‌ضرب بدون تداخل کلید و شروع مستقیم از صفحه عنوان</td>
+                <td><strong>دوربین، بوق و توربو</strong></td>
+                <td class="num-cell"><kbd>C</kbd> · <kbd>H</kbd> · <kbd>L</kbd> · <kbd>ESC</kbd></td>
+                <td>تغییر نمای سه‌بعدی دوربین، بوق بازکننده مسیر، حالت ۱۰۰FPS توربو و توقف بازی</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- CHAPTER 7 -->
-      <section id="hud" class="chapter">
-        <div class="chapter-kicker">فصل ۰۷</div>
-        <h2>طراحی رابط کاربری، تله‌متری دسکتاپ و نمایشگر موبایل</h2>
+      <!-- CHAPTER 10 -->
+      <section id="missions-lb" class="chapter">
+        <div class="chapter-kicker">فصل ۱۰</div>
+        <h2>مأموریت‌های روزانه و هفتگی، قطعات ویژه و جدول رده‌بندی</h2>
         <p>
-          رابط کاربری بازی با رویکرد <strong>صفر هم‌پوشانی (Zero Overlap)</strong> و خوانایی در سرعت‌های بالا بازطراحی شده است. در مانیتورهای عریض دسکتاپ، فضای طرفین بزرگراه به دو پنل تخصصی تبدیل می‌شود، دوربین به‌صورت پیش‌فرض روی حالت سه‌بعدی تعقیبی (<span class="code-inline">cam-3d-out</span>) قرار دارد و نوار پیشرفت مرحله دقیقاً در محور مرکزی بالای اتوبان تراز می‌گردد.
-        </p>
-
-        <ul>
-          <li><strong>پنل چپ — Telemetry V2:</strong> نمایشگر دنده (<span class="code-inline">GEAR 1–7</span>)، تاکومتر زنده <span class="code-inline">RPM</span> با چیدمان استاندارد <span class="code-inline">LTR</span> و اعداد هم‌عرض (<span class="code-inline">tabular-nums</span>)، فشار بوست توربو (<span class="code-inline">BAR</span>)، سنسور شتاب جانبی (<span class="code-inline">LATERAL G</span>)، دمای پویا برای لاستیک‌های جلو و عقب و وضعیت چسبندگی آسفالت (<span class="code-inline">99% DRY</span> / <span class="code-inline">74% WET</span>).</li>
-          <li><strong>پنل راست — GPS Radar و Cyber Scanner:</strong> رادار زنده با دید ۲۴۰۰ پیکسل جلوتر به‌صورت یکپارچه در بالای پنل راست جای‌گذاری شده است و زیر آن اسکنر قفل هدف (نام، فاصله به متر و وضعیت هک)، نوار پیشرفت زنده مأموریت فعال و وضعیت محیطی/کمبو قرار دارند.</li>
-          <li><strong>خوشه بالا-مرکز در حالت بازی جدی (<span class="code-inline">hud-serious-panel</span>):</strong> در آزمون رانندگی تدافعی، دو کارت زنده زیر نوار مرحله ظاهر می‌شوند که شاخص رانندگی سبز (ECO%)، آخرین زمان عکس‌العمل (ms) و وضعیت قانون ۲ ثانیه را بدون هیچ تداخلی با پنل‌های چپ و راست نمایش می‌دهند.</li>
-          <li><strong>خوشه مرکزی پایین:</strong> نوار «توان سایبری» با فاصله ایمن بالای باکس سرعت‌سنج دیجیتال چیده شده و گیج دوام (<span class="code-inline">HP</span>) در چپ و نیتروژن در راست متقارن هستند.</li>
-        </ul>
-
-        <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر ۷ — نمای دوربین سه‌بعدی تمام‌صفحه تعقیبی (cam-3d-out) با پوشش ۱۰۰ درصدی صفحه نمایش از لبه تا لبه">
-            <img src="docs/screenshots/11-fullscreen-3d-camera.png" alt="دوربین سه‌بعدی تمام‌صفحه بازی شبگرد" referrerpolicy="no-referrer">
-          </div>
-          <figcaption class="figure-caption">
-            <span><strong>تصویر ۷.</strong> دوربین سه‌بعدی تعقیبی تمام‌صفحه (Full-Screen 3D Perspective): پوشش ۱۰۰ درصدی مانیتور از کرانه تا کرانه با جاده، خط افق و آسمان‌خراش‌های نئو-توکیو همراه با پنل‌های تله‌متری و اسکنر در طرفین.</span>
-            <span>دوربین سه‌بعدی · ۱۹۲۰×۱۰۸۰</span>
-          </figcaption>
-        </figure>
-
-        <h3>۷.۲. مهندسی دوربین سه‌بعدی تمام‌صفحه و غوطه‌ورکننده (Full-Screen 3D Perspective)</h3>
-        <p>
-          در نسخه‌های اولیه، استفاده از زاویه چرخش تند (۵۵ درجه) و فاصله کانونی کوتاه موجب می‌شد لبه بالایی بوم نقاشی در حدود میانه صفحه (ارتفاع ۴۲۰ پیکسل) به اتمام برسد و نیمه بالایی نمایشگر به صورت یک فضای خالی سیاه باقی بماند. در نسخه جدید، معماری پرسپکتیو سه‌بعدی (<span class="code-inline">cam-3d-out</span>) با بازطراحی کامل ماتریس تبدیل CSS3D بازمهندسی شد:
-        </p>
-        <div class="formula-grid">
-          <div class="formula-card">
-            <div class="formula-title">ماتریس پرسپکتیو و پوشش ۱۰۰٪ تمام‌صفحه</div>
-            <div class="formula-expr">perspective: 1000px · transform-origin: 50% 100%<br>transform: rotateX(22deg) scaleY(2.6) scaleX(2.3)</div>
-            <p class="formula-note">امتداد لبه بالایی بوم تا فراسوی مرز بالای مانیتور (Y &le; 0) و گسترش افقی تا فراتر از کناره‌ها، که پوشش لبه‌به‌لبه و غوطه‌وری کامل را بدون کوچک‌ترین کات‌شدگی یا افت فریم تضمین می‌کند.</p>
-          </div>
-        </div>
-
-        <div class="mobile-showcase">
-          <div>
-            <h3>تجربه واکنش‌گرا در صفحه‌نمایش‌های کوچک و موبایل</h3>
-            <p>
-              در عرض‌های زیر <span class="code-inline">1120px</span> پنل‌های جانبی به‌طور خودکار مخفی می‌شوند تا میدان دید اتوبان مسدود نشود. در عرض‌های موبایل (<span class="code-inline">&le; 680px</span> مانند <span class="code-inline">390×844</span>)، نوار مرحله زیر ردیف امتیاز می‌آید و گیج‌های پایین با چیدمان فشرده و بدون بریدگی حاشیه در کنار سرعت‌سنج جای می‌گیرند. همچنین هدایت خودرو با کشیدن انگشت روی صفحه لمسی فعال است.
-            </p>
-            <p style="margin-bottom:0">
-              <strong>تأیید هندسی در مرورگر:</strong> در تست خودکار ابعاد <span class="code-inline">390×844</span>، حاشیه چپ و راست دقیقاً ۶ پیکسل، فاصله بین گیج‌ها ۱۲ پیکسل و میزان سرریز یا تداخل صفر ثبت شده است.
-            </p>
-          </div>
-          <div class="mobile-frame" data-zoom="تصویر ۸ — نمای موبایل واکنش‌گرا در ابعاد ۳۹۰×۸۴۴ بدون هیچ‌گونه هم‌پوشانی یا بریدگی در گیج‌های پایین">
-            <img src="docs/screenshots/08-mobile-responsive.png" alt="نمای واکنش‌گرا در ابعاد موبایل" referrerpolicy="no-referrer">
-          </div>
-        </div>
-      </section>
-
-      <!-- CHAPTER 8 -->
-      <section id="traffic-ai" class="chapter">
-        <div class="chapter-kicker">فصل ۰۸</div>
-        <h2>هوش مصنوعی ترافیک و تاکتیک تعقیب پلیس</h2>
-        <p>
-          ماژول <span class="code-inline">TrafficManager</span> رفتار ۵ کلاس وسیله نقلیه را مدیریت می‌کند. برای جلوگیری از باگ رایج فرو رفتن خودروها درون یکدیگر، هر فریم یک گذر دو مرحله‌ای اجرا می‌شود: نخست کاهش سرعت پیشگیرانه در فاصله ایمن (۲۴۰ پیکسل) و تلاش برای سبقت با روشن‌کردن <strong>چراغ راهنمای چشمک‌زن کهربایی</strong>، و دوم اعمال نیروی جداسازی کشسان در صورت نزدیکی بیش از حد.
+          ماژول <span class="code-inline">js/missions.js</span> در نسخه ۵.۰ به یک سیستم پیشرفت سه‌لایه شامل <strong>مأموریت‌های روزانه</strong> (بازنشانی خودکار هر روز)، <strong>مأموریت‌های هفتگی</strong> (بازنشانی هفتگی با جوایز بزرگ) و <strong>مأموریت‌های حرفه‌ای</strong> ارتقا یافته است. تکمیل مأموریت‌های شاخص علاوه بر سکه، یکی از <strong>۴ قطعه تیونینگ ویژه دائمی</strong> را آزاد می‌کند که به‌صورت خودکار در <span class="code-inline">CarManager.getEffectiveStats</span> روی تمام خودروهای ناوگان اعمال می‌شوند:
         </p>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>کلاس خودرو</th>
-                <th>ابعاد (px)</th>
-                <th>سرعت پایه</th>
-                <th>نقش و الگوی رفتاری</th>
+                <th>قطعه تیونینگ ویژه</th>
+                <th>شناسه فنی</th>
+                <th>تأثیر دائمی روی آمار تمام خودروها</th>
+                <th>مسیر آزادسازی</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>سدان شهری (Sedan)</strong></td>
-                <td class="num-cell">44 × 82</td>
-                <td class="num-cell">70 km/h</td>
-                <td>ترافیک متعادل لاین‌های میانی با واکنش سریع به بوق بازیکن</td>
+                <td><strong>تایر اسلیک دریفت</strong></td>
+                <td class="num-cell">drift_slicks</td>
+                <td>فرمان‌پذیری <span class="code-inline">+0.7</span> و کنترل پایدار در زاویه دریفت</td>
+                <td>تکمیل مأموریت ۵ کیلومتر دریفت هفتگی</td>
               </tr>
               <tr>
-                <td><strong>شاسی‌بلند (SUV)</strong></td>
-                <td class="num-cell">48 × 88</td>
-                <td class="num-cell">65 km/h</td>
-                <td>عرض بیشتر و پایداری بالاتر هنگام تغییر لاین</td>
+                <td><strong>توربوی تیتانیومی</strong></td>
+                <td class="num-cell">titanium_turbo</td>
+                <td>سرعت بیشینه <span class="code-inline">+14 km/h</span> و شتاب <span class="code-inline">+0.6</span></td>
+                <td>کسب پیروزی در مسابقات قهرمانی هفتگی</td>
               </tr>
               <tr>
-                <td><strong>کامیون سنگین (Truck)</strong></td>
-                <td class="num-cell">52 × 140</td>
-                <td class="num-cell">50 km/h</td>
-                <td>بدنه طویل که دید لاین را می‌بندد و بازیکن را وادار به مانور می‌کند</td>
+                <td><strong>کمک‌فنر نیترو-پرش</strong></td>
+                <td class="num-cell">nitro_suspension</td>
+                <td>ظرفیت نیترو <span class="code-inline">+1.5s</span> و پایداری فرود از رمپ</td>
+                <td>ثبت پرش‌های بلند و فرارهای موفق از پلیس</td>
               </tr>
               <tr>
-                <td><strong>کوپه اسپرت (Sports)</strong></td>
-                <td class="num-cell">46 × 84</td>
-                <td class="num-cell">90 km/h</td>
-                <td>حرکت تندتر و تغییر لاین فعال در ترافیک سبک</td>
-              </tr>
-              <tr>
-                <td><strong>رهگیر پلیس (Interceptor)</strong></td>
-                <td class="num-cell">48 × 90</td>
-                <td class="num-cell">115+ km/h</td>
-                <td>ظهور در سطح خطر ۲ به بالا، تعقیب محاصره‌ای دوطرفه (Flanking) و آژیر سقفی</td>
+                <td><strong>ترمز سرامیک کربن</strong></td>
+                <td class="num-cell">carbon_brakes</td>
+                <td>قدرت ترمزگیری <span class="code-inline">+1.0</span> و کاهش مسافت توقف</td>
+                <td>اتمام مسابقه بدون تصادف</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <p>
-          <strong>سطح خطر پویا (Heat Level 0–5):</strong> علاوه بر سطح خطر پایه هر مرحله، رانندگی با سرعت بالای ۱۳۵ و ۱۸۵ km/h و ثبت ۳ لایی‌کشی یا بیشتر، ستاره‌های تعقیب را افزایش می‌دهد. واحدهای پلیس با شمارش تک‌گذره (<span class="code-inline">policeSlot</span>) جناح چپ و راست بازیکن را به‌صورت مکمل مسدود می‌کنند تا تنها راه گریز، استفاده هوشمندانه از نیترو یا شلیک پالس EMP باشد.
+          همچنین <strong>جدول رده‌بندی تعاملی (<span class="code-inline">LeaderboardManager</span>)</strong> در ۵ تب تخصصی (بالاترین امتیاز، سریع‌ترین رکورد تایم‌ترایل، رکورد امتیاز دریفت، بیشترین بقا در فرار از پلیس و بهترین زمان هم‌زمانی با گذشته) رکوردهای بازیکن را با نام دلخواه قابل ویرایش در کنار رقبای برتر ثبت و رتبه‌بندی می‌کند.
         </p>
+
+        <div class="figure-grid-2">
+          <figure class="figure-plate">
+            <div class="figure-frame" data-zoom="تصویر ۱۰ — پنجره مأموریت‌های روزانه، هفتگی و حرفه‌ای همراه با نوار قطعات تیونینگ ویژه و آمار تجمعی راننده">
+              <img src="docs/screenshots/09-missions-daily-weekly.png" alt="مأموریت‌های روزانه و هفتگی و قطعات ویژه" referrerpolicy="no-referrer">
+            </div>
+            <figcaption class="figure-caption">
+              <span><strong>تصویر ۱۰.</strong> سیستم مأموریت‌های روزانه/هفتگی/حرفه‌ای با پاداش سکه و قطعات تیونینگ ویژه.</span>
+            </figcaption>
+          </figure>
+          <figure class="figure-plate">
+            <div class="figure-frame" data-zoom="تصویر ۱۱ — جدول رده‌بندی ۵بخشی بازی با امکان ویرایش نام راننده و مقایسه رکوردها در تمام حالت‌ها">
+              <img src="docs/screenshots/10-leaderboard.png" alt="جدول رده‌بندی ۵بخشی بازی شبگرد" referrerpolicy="no-referrer">
+            </div>
+            <figcaption class="figure-caption">
+              <span><strong>تصویر ۱۱.</strong> جدول رده‌بندی در ۵ شاخه رکوردزنی با قابلیت ثبت نام اختصاصی بازیکن.</span>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
-      <!-- CHAPTER 9 -->
+      <!-- CHAPTER 11 -->
       <section id="garage" class="chapter">
-        <div class="chapter-kicker">فصل ۰۹</div>
-        <h2>ناوگان خودروها، گاراژ و سیستم تیونینگ</h2>
+        <div class="chapter-kicker">فصل ۱۱</div>
+        <h2>ناوگان ۵ خودرو، گاراژ و سیستم ارتقای ۵ سطحی</h2>
         <p>
-          گاراژ بازی شامل ۵ خودروی متمایز از هاچ‌بک شهری رایگان تا سوپراسپرت آینده‌نگر است. بازیکن می‌تواند هر یک از شاخص‌های فنی را در ۵ سطح ارتقا دهد (هزینه هر سطح: <span class="code-inline">(level + 1) × 200</span> سکه) و رنگ بدنه (۸ رنگ) و نور زیر شاسی (۶ حالت Underglow) را با اعمال زنده روی اسپرایت خودرو شخصی‌سازی کند.
+          ناوگان بازی شامل ۵ خودروی متمایز از هاچ‌بک شهری تا هایپرکار کوانتومی است. در گاراژ (<span class="code-inline">js/cars.js</span>)، هر خودرو با برش دقیق حاشیه‌های سیاه (<span class="code-inline">findAlphaBounds</span>)، اعمال زنده رنگ بدنه و نور زیر شاسی (Underglow) نمایش داده می‌شود و ۵ شاخص فنی آن در ۵ سطح قابل ارتقا هستند که به‌صورت خودکار با بونوس قطعات ویژه جمع می‌شوند.
         </p>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>نام خودرو</th>
+                <th>خودرو</th>
                 <th>کلاس</th>
                 <th>قیمت (سکه)</th>
                 <th>سرعت پایه</th>
                 <th>شتاب</th>
                 <th>فرمان</th>
-                <th>ترمز</th>
                 <th>نیترو</th>
               </tr>
             </thead>
@@ -1539,250 +1505,83 @@
                 <td class="num-cell">140 km/h</td>
                 <td class="num-cell">5.5</td>
                 <td class="num-cell">6.5</td>
-                <td class="num-cell">6.0</td>
                 <td class="num-cell">5.0s</td>
               </tr>
               <tr>
-                <td><strong>Muscle GT 69</strong></td>
-                <td>ماسل کلاسیک</td>
-                <td class="num-cell">800</td>
-                <td class="num-cell">165 km/h</td>
-                <td class="num-cell">7.2</td>
-                <td class="num-cell">5.8</td>
-                <td class="num-cell">6.5</td>
-                <td class="num-cell">6.0s</td>
-              </tr>
-              <tr>
                 <td><strong>Tokyo RX-Drift</strong></td>
-                <td>تیونینگ ژاپنی</td>
-                <td class="num-cell">1,800</td>
-                <td class="num-cell">190 km/h</td>
-                <td class="num-cell">8.0</td>
-                <td class="num-cell">8.5</td>
+                <td>دریفت خیابانی</td>
+                <td class="num-cell">1,500</td>
+                <td class="num-cell">175 km/h</td>
+                <td class="num-cell">6.8</td>
+                <td class="num-cell">8.2</td>
+                <td class="num-cell">6.5s</td>
+              </tr>
+              <tr>
+                <td><strong>Interceptor X9</strong></td>
+                <td>گشت تاکتیکی پلیس</td>
+                <td class="num-cell">3,500</td>
+                <td class="num-cell">205 km/h</td>
                 <td class="num-cell">7.8</td>
-                <td class="num-cell">7.0s</td>
+                <td class="num-cell">7.6</td>
+                <td class="num-cell">7.5s</td>
               </tr>
               <tr>
-                <td><strong>Interceptor V8</strong></td>
-                <td>گشت پلیس ویژه</td>
-                <td class="num-cell">3,200</td>
-                <td class="num-cell">215 km/h</td>
+                <td><strong>Valkyrie GT-R</strong></td>
+                <td>سوپراسپرت اتوبان</td>
+                <td class="num-cell">7,000</td>
+                <td class="num-cell">245 km/h</td>
+                <td class="num-cell">8.9</td>
                 <td class="num-cell">8.8</td>
-                <td class="num-cell">8.0</td>
-                <td class="num-cell">8.5</td>
-                <td class="num-cell">8.0s</td>
+                <td class="num-cell">8.8s</td>
               </tr>
               <tr>
-                <td><strong>Hyper Cyber 2077</strong></td>
-                <td>سوپراسپرت آینده</td>
-                <td class="num-cell">5,500</td>
-                <td class="num-cell">250 km/h</td>
+                <td><strong>Phantom Quantum</strong></td>
+                <td>هایپرکار سایبری</td>
+                <td class="num-cell">15,000</td>
+                <td class="num-cell">290 km/h</td>
                 <td class="num-cell">9.8</td>
                 <td class="num-cell">9.5</td>
-                <td class="num-cell">9.2</td>
                 <td class="num-cell">10.0s</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <p>
-          <strong>ضرایب ارتقای هر سطح (حداکثر ۵ سطح):</strong> سرعت نهایی <span class="code-inline">+10 km/h</span>، شتاب اولیه <span class="code-inline">+0.4</span>، فرمان‌پذیری <span class="code-inline">+0.35</span>، ترمز <span class="code-inline">+0.4</span> و ظرفیت نیترو <span class="code-inline">+0.8s</span>. تمام خریدها، ارتقاها و رنگ‌های انتخابی در <span class="code-inline">localStorage</span> ذخیره می‌شوند.
-        </p>
-
         <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر ۹ — نمایشگاه گاراژ با خودروی Tokyo RX-Drift، برش خودکار اسپرایت، نور بیضوی زیر شاسی و پالت رنگ بدنه">
-            <img src="docs/screenshots/06-garage-tuning.png" alt="صفحه گاراژ و شخصی‌سازی خودروها" referrerpolicy="no-referrer">
+          <div class="figure-frame" data-zoom="تصویر ۱۲ — گاراژ و تیونینگ خودروها با نمایش زنده بدنه و نور زیر شاسی، انتخاب رنگ، نوارهای شاخص فنی و ارتقای ۵ مرحله‌ای">
+            <img src="docs/screenshots/11-garage-tuning.png" alt="صفحه گاراژ و تیونینگ نسخه ۵ بازی شبگرد" referrerpolicy="no-referrer">
           </div>
           <figcaption class="figure-caption">
-            <span><strong>تصویر ۹.</strong> نمای گاراژ: نمایشگر زنده خودرو با برش دقیق حاشیه‌های سیاه، اعمال واقعی رنگ انتخابی روی بدنه، نوارهای شاخص فنی و دکمه‌های ارتقا.</span>
+            <span><strong>تصویر ۱۲.</strong> نمایشگاه گاراژ و تیونینگ: پیش‌نمایش زنده خودرو، پالت رنگ بدنه و نور نئون زیر شاسی به همراه نوارهای ارتقای ۵ سطحی.</span>
             <span>گاراژ و تیونینگ · ۱۴۴۰×۹۰۰</span>
           </figcaption>
         </figure>
       </section>
 
-      <!-- CHAPTER 10 -->
-      <section id="graphics-audio" class="chapter">
-        <div class="chapter-kicker">فصل ۱۰</div>
-        <h2>سیستم آب‌وهوا، گرافیک رویه‌ای و جلوه‌های ویژه (VFX)</h2>
-        <p>
-          تمامی تصاویر خودروها در لحظه بارگذاری به‌صورت خودکار پردازش می‌شوند: پس‌زمینه استودیویی سیاه با الگوریتم کروماکی نرم حذف شده، کادر واقعی بدنه توسط تابع تست‌شده <span class="code-inline">findAlphaBounds</span> برش می‌خورد و در بافت استاندارد <span class="code-inline">128×256</span> کش می‌شود. این کار علاوه بر حذف کامل کادرهای مربعی اطراف خودرو، سرعت رسم را چندین برابر می‌کند.
-        </p>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>فضای جوی</th>
-                <th>پالت نورپردازی و پس‌زمینه</th>
-                <th>تأثیر روی فیزیک و ذرات</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>شب نئونی (Night)</strong></td>
-                <td>آسمان‌خراش‌های تاریک نئو-کیوتو با گاردریل فیروزه‌ای/سرخابی و بازتاب نور چراغ‌ها</td>
-                <td>حداکثر چسبندگی (<span class="code-inline">99% DRY</span>)، مخروط نور چراغ جلو و خطوط سرعت</td>
-              </tr>
-              <tr>
-                <td><strong>بارانی شدید (Rain)</strong></td>
-                <td>خیابان مرطوب بارانی با روشنایی تیره آسفالت و هاله مه اطراف چراغ‌ها</td>
-                <td>افت چسبندگی به <span class="code-inline">74% WET</span> (ضریب ۰.۸۵ فرمان)، باران یکپارچه و پاشش آب تایر</td>
-              </tr>
-              <tr>
-                <td><strong>غروب نئونی (Sunset)</strong></td>
-                <td>افق گرم بنفش-نارنجی سینث‌ویو با گاردریل سرخابی و طلایی</td>
-                <td>کنتراست دید بالا برای سرعت‌های ۲۲۰+ km/h و بازتاب طلایی حاشیه جاده</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="figure-grid-2">
-          <figure class="figure-plate">
-            <div class="figure-frame" data-zoom="تصویر ۱۰ — مرحله ۲ (طوفان ساحلی) با باران مایل، چسبندگی 74% WET و قفل اسکنر سایبری">
-              <img src="docs/screenshots/04-gameplay-rain.png" alt="گیم‌پلی در هوای بارانی شدید" referrerpolicy="no-referrer">
-            </div>
-            <figcaption class="figure-caption">
-              <span><strong>تصویر ۱۰.</strong> مرحله ۲ (هوای بارانی) با چسبندگی ۷۴٪ خیس و رگبار باران.</span>
-            </figcaption>
-          </figure>
-          <figure class="figure-plate">
-            <div class="figure-frame" data-zoom="تصویر ۱۱ — مرحله ۳ (تعقیب کوهستان) در غروب نئونی با حالت دوطرفه، خط دوبل زرد و سطح خطر ۵ ستاره">
-              <img src="docs/screenshots/05-gameplay-sunset.png" alt="گیم‌پلی در غروب آفتاب و حالت دوطرفه" referrerpolicy="no-referrer">
-            </div>
-            <figcaption class="figure-caption">
-              <span><strong>تصویر ۱۱.</strong> مرحله ۳ (غروب آفتاب) در حالت دوطرفه و سطح خطر ۵ ستاره.</span>
-            </figcaption>
-          </figure>
-        </div>
-
-        <h3>حس ضربه و پولیش بصری (Game Feel & Juice)</h3>
-        <ul>
-          <li><strong>توقف لحظه‌ای ضربه (Hitstop):</strong> مکث ۵۵ میلی‌ثانیه‌ای در برخورد با ترافیک و ۴۵ میلی‌ثانیه‌ای هنگام انفجار EMP روی پلیس، در حالی که لرزش دوربین و فلش رنگی زنده می‌مانند.</li>
-          <li><strong>وینیت‌ها و فلش‌های پیرامونی پیش‌رندرشده:</strong> فلش قرمز حاشیه هنگام آسیب، فلش آبی هنگام هک، وینیت صورتی در حالت نیترو و وینیت آبی در اسلوموشن.</li>
-          <li><strong>جزئیات زنده جاده:</strong> استخرهای نور شعاعی نرم کنار گاردریل، جرقه‌های الکتریکی هنگام Near Miss، دود و جرقه کاپوت در دوام زیر ۵۰٪ و ۲۵٪، و راهنمای چشمک‌زن ماشین‌های در حال تغییر لاین.</li>
-        </ul>
-      </section>
-
-      <!-- CHAPTER 11 -->
-      <section id="audio" class="chapter">
-        <div class="chapter-kicker">فصل ۱۱</div>
-        <h2>موتور سنتز صوتی رویه‌ای (Web Audio API)</h2>
-        <p>
-          ماژول <span class="code-inline">js/audio.js</span> بدون نیاز به حتی یک فایل صوتی خارجی MP3 یا WAV، تمامی موسیقی متن و جلوه‌های صوتی بازی را به‌صورت بلادرنگ توسط نوسان‌سازها و فیلترهای Web Audio API تولید می‌کند.
-        </p>
+      <!-- CHAPTER 12 -->
+      <section id="vfx-audio" class="chapter">
+        <div class="chapter-kicker">فصل ۱۲</div>
+        <h2>سیستم آب‌وهوا، جلوه‌های ویژه (VFX) و موتور صوتی</h2>
         <div class="pillar-grid">
           <div class="pillar-card">
-            <div class="pillar-idx">موسیقی متن</div>
-            <h4>سکوئنسر ۱۶ استپی Retro Synthwave</h4>
-            <p>اجرا در گام ر مینور (<span class="code-inline">D minor</span>) با تمپو <span class="code-inline">124 BPM</span> شامل کیک ساب‌بیس (۱۳۰ تا ۳۵ هرتز)، اسنیر فیلتر بالاگذر، های‌هت، بیس دندانه‌اره‌ای و آرپژیوی نئونی با کنترل مستقل ولوم و کلید قطع/وصل.</p>
+            <div class="pillar-idx">WEATHER &amp; VFX</div>
+            <h4>۳ اتمسفر جوی + ذرات با سقف ثابت</h4>
+            <p>شامل <strong>شب نئونی</strong> (چسبندگی ۹۹٪)، <strong>باران شدید</strong> (افت چسبندگی به ۷۴٪ و باران یکپارچه در ۱ فراخوانی رسم) و <strong>غروب آفتاب</strong>؛ به‌همراه دود استارت و دریفت (<span class="code-inline">addSmoke / addTireSmoke</span>)، رد تایر، جرقه‌های Near Miss و موج شوک EMP با مدیریت حافظه <span class="code-inline">O(1)</span>.</p>
           </div>
           <div class="pillar-card">
-            <div class="pillar-idx">افکت‌های پویا</div>
-            <h4>صدای موتور، نیترو، اسلوموشن و EMP</h4>
-            <p>موتور با موج دندانه‌اره‌ای همگام با سرعت و دنده (۴۵ تا ۲۸۰ هرتز)، افت فرکانسی و فیلتر Low-Pass در حالت اسلوموشن، صدای جیر ترمز، بوق دوگانه، آژیر پلیس، سوت Near Miss و انفجار ساب‌بیس EMP.</p>
+            <div class="pillar-idx">WEB AUDIO + OST</div>
+            <h4>سنتز رویه‌ای بلادرنگ + موسیقی سینمایی</h4>
+            <p>ماژول <span class="code-inline">js/audio.js</span> موسیقی سینث‌ویو ۱۶ استپی (D minor, 124 BPM)، صدای موتور همگام با دنده، فیلتر Low-Pass در اسلوموشن، آژیر پلیس، سوت سبقت و انفجار EMP را بدون فایل خارجی می‌سازد و هنگام پخش ویدیوهای اینترو/اوترو به‌صورت خودکار با موسیقی استریو ویدیو هماهنگ می‌شود.</p>
           </div>
         </div>
-      </section>
-
-      <!-- CHAPTER 12 -->
-      <section id="economy" class="chapter">
-        <div class="chapter-kicker">فصل ۱۲</div>
-        <h2>اقتصاد بازی، آیتم‌های جاده‌ای و مأموریت‌ها</h2>
-        <p>
-          منبع اقتصادی بازی سکه‌های طلایی هستند که از طریق چهار مسیر به دست می‌آیند: جمع‌آوری سکه روی آسفالت (+۱۰ سکه و +۲۵۰ امتیاز)، لایی‌کشی (+۲ سکه)، هک ترافیک/پلیس (+۲ تا +۵ سکه)، عبور از مراحل (۵۰۰ تا ۲۵۰۰ سکه) و تکمیل ۸ مأموریت چالشی. علاوه بر سکه، کپسول <strong>نیترو (+۳۵٪)</strong> و جعبه <strong>تعمیر (+۳۰ HP)</strong> نیز در جاده ظاهر می‌شوند.
-        </p>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>شناسه</th>
-                <th>عنوان مأموریت</th>
-                <th>شرط تکمیل</th>
-                <th>نوع</th>
-                <th>پاداش</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="num-cell">near_miss_5</td>
-                <td><strong>لایی‌کشی برق‌آسا</strong></td>
-                <td>ثبت ۵ لایی‌کشی موفق در یک راند</td>
-                <td>تک راند</td>
-                <td class="num-cell">+300</td>
-              </tr>
-              <tr>
-                <td class="num-cell">speed_200</td>
-                <td><strong>دیوانگی سرعت</strong></td>
-                <td>رسیدن به سرعت ۲۰۰ کیلومتر بر ساعت</td>
-                <td>تک راند</td>
-                <td class="num-cell">+400</td>
-              </tr>
-              <tr>
-                <td class="num-cell">oncoming_10s</td>
-                <td><strong>خلاف جهت مرگبار</strong></td>
-                <td>۱۰ ثانیه رانندگی در لاین مخالف (حالت دوطرفه)</td>
-                <td>تک راند</td>
-                <td class="num-cell">+500</td>
-              </tr>
-              <tr>
-                <td class="num-cell">coins_40</td>
-                <td><strong>کیسه پر از طلا</strong></td>
-                <td>جمع‌آوری ۴۰ سکه در یک راند</td>
-                <td>تک راند</td>
-                <td class="num-cell">+350</td>
-              </tr>
-              <tr>
-                <td class="num-cell">total_dist_5k</td>
-                <td><strong>سفر در اتوبان</strong></td>
-                <td>طی کردن مجموع ۵ کیلومتر مسافت تجمعی</td>
-                <td>تجمعی</td>
-                <td class="num-cell">+600</td>
-              </tr>
-              <tr>
-                <td class="num-cell">nitro_master</td>
-                <td><strong>آتش‌افروز اتوبان</strong></td>
-                <td>۲۰ ثانیه مصرف تجمیعی نیتروژن</td>
-                <td>تجمعی</td>
-                <td class="num-cell">+450</td>
-              </tr>
-              <tr>
-                <td class="num-cell">cyber_hack_3</td>
-                <td><strong>هکر سایبری اتوبان</strong></td>
-                <td>۳ بار هک موفق ترافیک یا پلیس در یک راند</td>
-                <td>تک راند</td>
-                <td class="num-cell">+550</td>
-              </tr>
-              <tr>
-                <td class="num-cell">slowmo_dodge</td>
-                <td><strong>واکنش ماتریسی</strong></td>
-                <td>۶ ثانیه ماندن در حالت اسلوموشن در یک مسابقه</td>
-                <td>تک راند</td>
-                <td class="num-cell">+400</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر ۱۲ — پنجره مأموریت‌ها و آمار تجمعی راننده شامل تعداد مسابقات، مسافت کل و بالاترین سرعت">
-            <img src="docs/screenshots/07-missions.png" alt="صفحه مأموریت‌ها و دستاوردها" referrerpolicy="no-referrer">
-          </div>
-          <figcaption class="figure-caption">
-            <span><strong>تصویر ۱۲.</strong> پنجره مأموریت‌ها و آمار تجمعی راننده؛ پیشرفت مأموریت فعال به‌صورت همزمان در پنل سمت راست HUD نمایش داده می‌شود.</span>
-            <span>مأموریت‌ها و آمار · ۱۴۴۰×۹۰۰</span>
-          </figcaption>
-        </figure>
       </section>
 
       <!-- CHAPTER 13 -->
       <section id="architecture" class="chapter">
         <div class="chapter-kicker">فصل ۱۳</div>
-        <h2>معماری نرم‌افزار و مهندسی بهینه‌سازی ۱۰۰ فریم</h2>
+        <h2>معماری ماژولار ۱۲ فایل، بهینه‌سازی ۱۰۰ FPS و ۱۷ تست واحد</h2>
         <p>
-          پروژه با معماری ماژولار بدون فریم‌ورک‌های سنگین پیاده‌سازی شده تا حجم پایین، زمان بارگذاری زیر یک ثانیه و پایداری اجرا روی سیستم‌های ضعیف و لپ‌تاپ‌های بدون کارت گرافیک مجزا تضمین شود.
+          کل سامانه بدون هیچ فریم‌ورک سنگین خارجی، در قالب ۱۲ ماژول جاوااسکریپت منظم و سرور نود اختصاصی ساخته شده است تا هم روی لپ‌تاپ‌های بدون کارت گرافیک مجزا ۶۰ تا ۱۰۰ فریم پایدار بدهد و هم تمام منطق‌های ریاضی آن توسط <strong>۱۷ تست واحد خودکار (<span class="code-inline">node --test</span>)</strong> تضمین شوند.
         </p>
 
         <div class="table-wrap">
@@ -1790,67 +1589,67 @@
             <thead>
               <tr>
                 <th>ماژول</th>
-                <th>مسئولیت اصلی در معماری</th>
+                <th>نقش دقیق در معماری نسخه ۵.۰</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td class="num-cell">js/sim-utils.js</td>
-                <td>توابع خالص و تست‌شده (Unit Tested) شامل محدودسازی دلتا، تله‌متری، مسافت توقف فیزیکی، قانون ۲ ثانیه، Eco-Driving و برش آلفای اسپرایت‌ها</td>
+                <td>توابع خالص و تست‌شده: دریفت، پاداش پرش، رتبه‌بندی مسابقه، درون‌یابی Ghost، نمره‌دهی پارک دوبل، مسافت توقف، قانون ۲ ثانیه، Eco و برش آلفای اسپرایت</td>
+              </tr>
+              <tr>
+                <td class="num-cell">js/cinematics.js</td>
+                <td>موتور پخش سینمایی ویدیوهای افتتاحیه و پایانی (<span class="code-inline">intro.mp4 / outro.mp4</span>) با زیرنویس همگام، تایم‌لاین تعاملی و مدیریت هوشمند صدا</td>
+              </tr>
+              <tr>
+                <td class="num-cell">js/expanded-modes.js</td>
+                <td>مدیریت مسابقه قهرمانی ۴ پیست با ۵ رقیب، فرار از پلیس (راهبندان، میخ و هلیکوپتر)، تایم‌ترایل با سایه دوستان، اشتراک Base64 و جدول رده‌بندی ۵بخشی</td>
+              </tr>
+              <tr>
+                <td class="num-cell">js/arena-modes.js</td>
+                <td>موتور میدان ۲بعدی دید از بالا برای ۳ مرحله «هم‌زمانی با گذشته» (Time-Loop Co-op) و ۳ چالش مهارتی (پارک دوبل آکرمن، اسلالوم و پرش از رمپ)</td>
               </tr>
               <tr>
                 <td class="num-cell">js/serious-mode.js</td>
-                <td>موتور شبیه‌ساز بازی جدی (<span class="code-inline">SeriousDrivingManager</span>): تزریق خطرات ناگهانی، سنجش زمان عکس‌العمل (ms)، کادر فاصله ایمن و تولید کارنامه استاد</td>
+                <td>شبیه‌ساز بازی جدی SafeDrive AI، تزریق خطرات ناگهانی، سنجش زمان عکس‌العمل و تولید برگه کارنامه قابل چاپ استاد</td>
               </tr>
               <tr>
                 <td class="num-cell">js/game.js</td>
-                <td>موتور اصلی (<span class="code-inline">GameEngine</span>)، حلقه <span class="code-inline">rAF</span>، کش‌های تایل جاده و آسمان، رندر محیط/رادار، مدیریت ورودی و چرخه مراحل</td>
+                <td>هسته مرکزی <span class="code-inline">GameEngine</span>، حلقه <span class="code-inline">rAF</span>، کش‌های تایل جاده و بیلبورد، فیزیک دریفت و پرش محور Z، رادار و ماشین وضعیت</td>
               </tr>
               <tr>
-                <td class="num-cell">js/cars.js</td>
-                <td>کاتالوگ ۵ خودرو، سیستم ارتقا، کروماکی و برش خودکار اسپرایت، کش نور زیر ماشین، مخروط چراغ جلو و رنگ‌آمیزی زنده بدنه</td>
-              </tr>
-              <tr>
-                <td class="num-cell">js/traffic.js</td>
-                <td>مدیریت اسپاون، هوش مصنوعی تغییر لاین با راهنما، فیزیک ضدتداخل و الگوریتم محاصره پلیس</td>
-              </tr>
-              <tr>
-                <td class="num-cell">js/particles.js</td>
-                <td>سیستم ذرات با سقف ثابت (۱۴۰ عادی / ۵۵ سبک)، حذف <span class="code-inline">O(1)</span>، باران و خطوط سرعت دسته‌بندی‌شده و جرقه‌های Near Miss</td>
-              </tr>
-              <tr>
-                <td class="num-cell">js/audio.js</td>
-                <td>سنتز رویه‌ای موسیقی سینث‌ویو و تمامی افکت‌های صوتی با Web Audio API</td>
+                <td class="num-cell">js/cars.js · js/traffic.js</td>
+                <td>ناوگان ۵ خودرو، هم‌افزایی آمار قطعات ویژه، کروماکی خودکار اسپرایت، هوش مصنوعی ترافیک ضدتداخل و محاصره پلیس</td>
               </tr>
               <tr>
                 <td class="num-cell">js/missions.js</td>
-                <td>ردیابی ۸ مأموریت تک‌راند و تجمعی، آمار عمر راننده و ذخیره‌سازی پایدار در مرورگر</td>
+                <td>مأموریت‌های روزانه، هفتگی و حرفه‌ای با بازنشانی تقویمی خودکار و آزادسازی ۴ قطعه تیونینگ ویژه دائمی</td>
               </tr>
               <tr>
-                <td class="num-cell">server.js / electron-main.js</td>
-                <td>سرور HTTP امن محلی با محافظت مسیر، و بسته‌بندی دسکتاپ ویندوز ۶۴ بیتی (Electron + لانچر C#)</td>
+                <td class="num-cell">js/particles.js · js/audio.js</td>
+                <td>سیستم ذرات سقف‌دار (شامل دود استارت/دریفت و باران یکپارچه) و سنتز صوتی بلادرنگ Web Audio API</td>
+              </tr>
+              <tr>
+                <td class="num-cell">server.js · electron-main.js</td>
+                <td>سرور HTTP امن با استریمینگ <span class="code-inline">Range 206</span> برای ویدیوهای MP4 و بسته‌بندی دسکتاپ ویندوز ۶۴ بیتی (Electron + Launcher.cs)</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3>تکنیک‌های کلیدی حذف لگ و دستیابی به ۱۰۰ فریم</h3>
+        <h3>تکنیک‌های کلیدی بهینه‌سازی ۱۰۰ FPS و تضمین کیفیت</h3>
         <ol>
-          <li><strong>پیش‌پخت تایل آف‌اسکرین جاده (<span class="code-inline">rebuildRoadTileCache</span>):</strong> جایگزینی الگوریتم پرهزینه <span class="code-inline">createPattern</span> بافت ۱۰۲۴ پیکسلی آسفالت با تایل پیش‌پخت‌شده ۲۵۶ پیکسلی همراه با گرادینت نوری؛ کاهش زمان رندر جاده از <strong>14.93ms</strong> به <strong>0.04ms</strong> (<strong>۳۷۳ برابر سریع‌تر</strong>) و رفع کامل افت فریم زیر 10FPS در حالت عادی.</li>
-          <li><strong>پیش‌پخت بیلبوردهای نئونی (<span class="code-inline">rebuildBillboardCache</span>):</strong> رندر یک‌باره تابلوهای کنار جاده در حافظه آف‌اسکرین جهت حذف سنجش مداوم فونت در هر فریم.</li>
-          <li><strong>حذف کامل <span class="code-inline">backdrop-filter</span> از روی کانواس فعال:</strong> حذف فیلترهای مات‌کننده زنده که روی GPUهای مجتمع باعث افت شدید فریم می‌شدند.</li>
-          <li><strong>حذف <span class="code-inline">ctx.clip()</span> و رسم اضافی آسفالت:</strong> کاهش ناحیه رسم آسفالت به دقیقاً مساحت عرض جاده، و رسم آسمان تنها در حاشیه‌های قابل مشاهده چپ و راست اتوبان.</li>
-          <li><strong>کش Offscreen برای نورها و جلوه‌ها:</strong> کش‌کردن آسمان مقیاس‌شده، نورهای شعاعی کنار جاده، نور زیر خودرو، مخروط چراغ جلو و وینیت‌های نیترو/اسلوموشن (صفر تخصیص گرادیان در هر فریم).</li>
-          <li><strong>کنترل نرخ به‌روزرسانی DOM:</strong> کش‌کردن رفرنس المان‌های HUD، بررسی تغییر مقدار (Dirty Check) و محدودکردن آپدیت متن‌های Eco و تله‌متری به ۱۰–۱۶ هرتز.</li>
-          <li><strong>حالت سبک و پرسرعت (<kbd>L</kbd> یا دکمه ⚡):</strong> کلید دسترسی سریع روی HUD و منوی تنظیمات برای کاهش سقف ذرات و خاموش‌سازی افکت‌های سنگین روی سخت‌افزارهای بسیار قدیمی.</li>
-          <li><strong>تضمین کیفیت خودکار:</strong> پوشش <strong>۱۲ تست واحد (<span class="code-inline">node --test</span>)</strong> روی فیزیک توقف، قانون ۲ ثانیه، تله‌متری Eco، نمره صلاحیت رانندگی، برخورد و امنیت سرور، همراه با پروفایلینگ زنده Chrome CDP.</li>
+          <li><strong>پیش‌پخت تایل آف‌اسکرین جاده (<span class="code-inline">rebuildRoadTileCache</span>):</strong> کاهش زمان رسم آسفالت در هر فریم از <strong>14.93ms</strong> به <strong>0.04ms</strong> (۳۷۳ برابر سریع‌تر).</li>
+          <li><strong>حذف کامل <span class="code-inline">backdrop-filter</span> از لایه‌های HUD حین بازی:</strong> جلوگیری از گلوگاه GPU در المان‌های جدید دریفت، نوار مسابقه و پنل میدان ۲بعدی.</li>
+          <li><strong>کش‌های Offscreen و سقف ثابت ذرات:</strong> کش‌کردن آسمان، بیلبوردها، نور زیر شاسی و چراغ‌های جلو با سقف ۱۴۰ ذره (۵۵ در حالت توربو <kbd>L</kbd>).</li>
+          <li><strong>پوشش ۱۷ تست واحد خودکار (<span class="code-inline">node --test</span>):</strong> شامل ۳ تست امنیت و سرویس‌دهی سرور + ۱۴ تست فیزیک، تله‌متری، بازی جدی، دریفت، پرش، رتبه‌بندی مسابقه، درون‌یابی Ghost و دقت پارک دوبل.</li>
         </ol>
       </section>
 
       <!-- CHAPTER 14 -->
       <section id="team" class="chapter">
         <div class="chapter-kicker">فصل ۱۴</div>
-        <h2>ماتریس نقش‌های تیم و نقشه راه توسعه آتی</h2>
+        <h2>ماتریس نقش‌های اعضای تیم و افق توسعه نسخه آینده</h2>
 
         <div class="table-wrap">
           <table>
@@ -1858,62 +1657,47 @@
               <tr>
                 <th>عضو تیم</th>
                 <th>نقش تخصصی</th>
-                <th>بخش‌های کلیدی و تحویلی‌ها</th>
+                <th>دستاوردها و ماژول‌های کلیدی نسخه ۵.۰</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>رسول استواری</strong></td>
-                <td>مدیر فنی، معمار موتور و شبیه‌ساز بازی جدی</td>
-                <td>معماری <span class="code-inline">GameEngine</span>، ماژول <span class="code-inline">SeriousDrivingManager</span>، سیستم اسلوموشن و هک EMP، پیش‌پخت تایل جاده (۱۰۰ FPS)، تجمیع کدها و آزمون‌های واحد</td>
+                <td>مدیر فنی، معمار موتور، بازی جدی و هم‌زمانی با گذشته</td>
+                <td>معماری <span class="code-inline">GameEngine</span>، ماژول <span class="code-inline">Time-Loop Co-op</span>، شبیه‌ساز <span class="code-inline">SafeDrive AI</span>، موتور سینمایی <span class="code-inline">CinematicManager</span>، بهینه‌سازی ۱۰۰ FPS و ۱۷ تست واحد</td>
               </tr>
               <tr>
                 <td><strong>احسان کاظمی</strong></td>
-                <td>مهندس فیزیک، کنترل‌ها و استقرار دسکتاپ</td>
-                <td>مدل حرکتی و فیزیک مسافت توقف، کالیبراسیون فرمان و قانون ۲ ثانیه، کنترلر کیبورد دسکتاپ، بسته‌بندی Electron و لانچر ویندوز (<span class="code-inline">Launcher.cs</span>)</td>
+                <td>مهندس فیزیک حرکتی، چالش‌های مهارتی و دسکتاپ</td>
+                <td>فیزیک دریفت زاویه‌دار و پرش محور Z، سیستم فرمان آکرمن و پارک دوبل، فیزیک مسافت توقف، ورودی دسکتاپ و بسته‌بندی ویندوز (<span class="code-inline">Electron / Launcher.cs</span>)</td>
               </tr>
               <tr>
                 <td><strong>مریم ناظم‌سادات</strong></td>
-                <td>توسعه‌دهنده گرافیک، ذرات و رابط کاربری</td>
-                <td>طراحی رابط کاربری سایبرپانکی و برگه کارنامه قابل چاپ، پنل‌های تله‌متری بدون هم‌پوشانی، سیستم ذرات و آب‌وهوا، پردازش اسپرایت خودروها و جلوه‌های نئون</td>
+                <td>توسعه‌دهنده گرافیک، رابط کاربری، VFX و مستندسازی</td>
+                <td>داشبورد ۳ ستونه و رابط ۹ حالته، نوارهای HUD دریفت و مسابقه، کارنامه چاپی، سیستم ذرات و آب‌وهوا، پردازش اسپرایت خودروها و طراحی سند GDD</td>
               </tr>
               <tr>
                 <td><strong>هانیه کاویانی</strong></td>
-                <td>مهندس هوش مصنوعی ترافیک، صوت و گیمیفیکیشن</td>
-                <td>هوش مصنوعی ترافیک، سناریوهای خطر ناگهانی (ترمز و انحراف)، تاکتیک محاصره پلیس، سنتز صوتی سینث‌ویو در Web Audio API، سیستم مأموریت‌ها و اقتصاد گاراژ</td>
+                <td>مهندس هوش مصنوعی رقبا و پلیس، صوت و گیمیفیکیشن</td>
+                <td>۵ رقیب مسابقه قهرمانی، تعقیب پلیس (راهبندان، میخ و هلیکوپتر)، سایه Ghost و اشتراک رکورد، سنتز صوتی، مأموریت‌های روزانه/هفتگی، قطعات ویژه و جدول رده‌بندی</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3>۱۴.۲. تیتراژ پایانی تعاملی و صفحه تقدیر از سازندگان (Interactive Cinematic Outro)</h3>
-        <p>
-          به منظور تکمیل استاندارد پروداکشن بازی‌های تجاری، یک صفحه تیتراژ سینمایی تعاملی (<span class="code-inline">game-outro-screen</span>) طراحی شده است. این صفحه با پیمایش متحرک اتوبان شبانه نئو-توکیو در پس‌زمینه (با سرعت ۳۰۰ پیکسل بر ثانیه)، کارت شیشه‌ای بلورین معرفی اعضای تیم توسعه، نقش‌های تخصصی و فناوری‌های به کار رفته در پروژه را به نمایش می‌گذارد. بازیکن می‌تواند در هر لحظه با فشردن کلید <kbd>ESC</kbd> یا دکمه بازگشت به منوی اصلی بازگردد.
-        </p>
-
-        <figure class="figure-plate">
-          <div class="figure-frame" data-zoom="تصویر ۱۳ — تیتراژ تعاملی و سینمایی پایانی بازی (Cinematic Outro) با پیمایش متحرک اتوبان و معرفی رسمی اعضای تیم سازنده">
-            <img src="docs/screenshots/13-cinematic-outro.png" alt="تیتراژ پایانی و معرفی سازندگان بازی شبگرد" referrerpolicy="no-referrer">
-          </div>
-          <figcaption class="figure-caption">
-            <span><strong>تصویر ۱۳.</strong> صفحه تیتراژ پایانی و تقدیر از سازندگان (Interactive Outro): پیمایش روان بزرگراه شبانه و کارت شیشه‌ای معرفی نقش‌های تخصصی تیم توسعه بازی.</span>
-            <span>تیتراژ پایانی · ۱۹۲۰×۱۰۸۰</span>
-          </figcaption>
-        </figure>
-
         <div class="pull-quote">
-          «شبگرد: بزرگراه نئونی نشان می‌دهد که با معماری مهندسی‌شده، بهینه‌سازی دقیق چرخه رندر و ترکیب خلاقانه مکانیک‌های تاکتیکی، می‌توان بدون وابستگی به موتورهای تجاری سنگین، تجربه‌ای ۶۰ فریم، چشم‌نواز و حرفه‌ای خلق کرد.»
+          «نسخه ۵.۰ شبگرد نشان می‌دهد که چگونه می‌توان با معماری تمیز، فیزیک تست‌شده و خلاقیت در مکانیک‌هایی مانند هم‌زمانی با گذشته و شبیه‌ساز رانندگی تدافعی، بدون موتورهای تجاری سنگین، یک پروژه دانشگاهی در تراز محصولات حرفه‌ای خلق کرد.»
         </div>
 
-        <h3>افق توسعه در فاز بعدی (Roadmap)</h3>
+        <h3>افق توسعه در نسخه بعدی (Roadmap v6.0)</h3>
         <ul>
-          <li><strong>پشتیبانی از دسته بازی (Gamepad API):</strong> افزودن کنترل آنالوگ فرمان و لرزش هپتیک دسته در برخوردها و نیترو.</li>
-          <li><strong>تابلوی رکوردهای آنلاین (Global Leaderboard):</strong> ثبت و مقایسه رکوردهای سرعت و مسافت بازیکنان از طریق سرور ابری.</li>
-          <li><strong>نبرد با باس در پایان مرحله چهارم (Boss Encounter):</strong> اضافه کردن کامیون زرهی یا پهپاد تعقیب‌گر با الگوی حمله مرحله‌ای در انتهای مرحله «هسته نهایی سایبر».</li>
+          <li><strong>پشتیبانی کامل از دسته بازی (Gamepad API):</strong> کنترل آنالوگ گاز، ترمز و فرمان با بازخورد لرزشی در دریفت و فرود از رمپ.</li>
+          <li><strong>چندنفره آنلاین بلادرنگ (WebSocket Multiplayer):</strong> مسابقه همزمان بازیکنان واقعی در پیست‌های قهرمانی و همگام‌سازی جدول رده‌بندی ابری.</li>
+          <li><strong>ویرایشگر مراحل هم‌زمانی (Time-Loop Level Editor):</strong> امکان طراحی و اشتراک‌گذاری مراحل معمایی سفارشی با پل‌ها، کلیدهای لیزری و رمپ‌های پرش توسط بازیکنان.</li>
         </ul>
 
         <footer class="doc-footer">
-          <span>سند جامع طراحی بازی (GDD) — SHABGARD: Neon Highway · پروژه درس مبانی بازی‌سازی</span>
+          <span>سند جامع طراحی بازی (GDD) نسخه ۵.۰ — SHABGARD: Neon Highway · پروژه پایان‌ترم درس مبانی بازی‌سازی</span>
         </footer>
       </section>
 
@@ -1929,7 +1713,6 @@
   </div>
 
   <script>
-    // Interactive Lightbox for inspecting GDD screenshots in full resolution
     (function () {
       const lightbox = document.getElementById('lightbox');
       const lbImg = document.getElementById('lightbox-img');
@@ -1954,7 +1737,6 @@
         if (e.key === 'Escape') lightbox.classList.remove('open');
       });
 
-      // Highlight active chapter in right TOC while scrolling
       const links = Array.from(document.querySelectorAll('.toc-list a'));
       const sections = links
         .map((a) => document.querySelector(a.getAttribute('href')))
@@ -1970,7 +1752,7 @@
               }
             });
           },
-          { rootMargin: '-20% 0px -65% 0px' }
+          { rootMargin: '-18% 0px -65% 0px' }
         );
         sections.forEach((sec) => observer.observe(sec));
       }
