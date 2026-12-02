@@ -61,6 +61,46 @@
       </div>
     </div>
 
+    <!-- Need for Speed: Most Wanted Mode-Entry Video Stinger Overlay -->
+    <div id="mw-mode-cinema-overlay" class="mw-mode-cinema-overlay hidden" data-mode="one_way">
+      <video id="mw-mode-cinema-video" class="mw-mode-cinema-video" playsinline preload="auto"></video>
+      <div class="mw-cinema-grain"></div>
+      <div class="mw-cinema-scrim"></div>
+      <div class="mw-shutter-bar mw-shutter-top"></div>
+      <div class="mw-shutter-bar mw-shutter-bottom"></div>
+      <div class="mw-hazard-stripe mw-hazard-top"></div>
+      <div class="mw-hazard-stripe mw-hazard-bottom"></div>
+      <div class="mw-flash-cut"></div>
+
+      <div class="mw-cinema-dossier">
+        <div class="mw-dossier-meta">
+          <span id="mw-cinema-code" class="mw-dossier-code">MOST WANTED #01 · PURSUIT</span>
+          <span class="mw-dossier-sep" aria-hidden="true">/</span>
+          <span id="mw-cinema-heat" class="mw-dossier-heat">HEAT 5 · MAX</span>
+        </div>
+        <h2 id="mw-cinema-title" class="mw-dossier-title">فرار از تعقیب پلیس</h2>
+        <div id="mw-cinema-subtitle" class="mw-dossier-subtitle">ROCKPORT PURSUIT PROTOCOL</div>
+        <p id="mw-cinema-brief" class="mw-dossier-brief"></p>
+        <div class="mw-dossier-footer">
+          <div class="mw-dossier-bounty-wrap">
+            <span class="mw-bounty-lbl">پاداش و هدف</span>
+            <span id="mw-cinema-bounty" class="mw-bounty-val">+5000 BOUNTY</span>
+          </div>
+          <div class="mw-cinema-actions">
+            <button id="btn-mw-cinema-mute" class="mw-cinema-btn-ghost" type="button">🔊 صدا روشن</button>
+            <button id="btn-mw-cinema-skip" class="mw-cinema-btn-skip" type="button">
+              <span>ورود فوری</span>
+              <kbd>SPACE</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mw-cinema-progress-track">
+        <div id="mw-cinema-progress-fill" class="mw-cinema-progress-fill"></div>
+      </div>
+    </div>
+
     <!-- Boot Startup Intro Splash (fallback only) -->
     <div id="boot-splash-intro" class="boot-splash-overlay hidden">
       <div class="boot-splash-card">
@@ -324,9 +364,10 @@
 
     <!-- Screen 1: Start / Main Menu -->
     <div id="start-screen" class="screen-overlay start-screen-overlay">
-      <!-- High-Resolution Cyberpunk Highway Cover Backdrop -->
+      <!-- High-Resolution Live Ambient Video & Cover Backdrop (Dynamic per Mode) -->
       <div class="start-cover-backdrop">
         <img src="assets/textures/start_cover.jpg" alt="Cyberpunk Highway Cover" class="start-cover-img">
+        <video id="start-ambient-video" class="start-ambient-video" autoplay muted loop playsinline preload="metadata" poster="src/assets/images/cinematic_intro_city_1796151375600.jpg" src="assets/videos/mode_highway.mp4"></video>
         <div class="start-cover-vignette"></div>
       </div>
 
@@ -467,6 +508,28 @@
 
             <!-- Contextual Mode Sub-Selector (Tracks / Ghosts / Skill Challenges / Time-Loop Levels) -->
             <div id="mode-sub-selector" class="mode-sub-selector hidden"></div>
+
+            <!-- NFS Most Wanted Live Mode Video Feed Monitor -->
+            <div id="mw-mode-preview-monitor" class="mw-mode-preview-monitor">
+              <div class="mw-preview-video-wrap">
+                <video id="mode-preview-video" class="mw-preview-video" autoplay muted loop playsinline preload="metadata" poster="src/assets/images/cinematic_intro_city_1796151375600.jpg" src="assets/videos/mode_highway.mp4"></video>
+                <div class="mw-preview-scrim"></div>
+                <button id="btn-mode-preview-cinema" class="mw-preview-play-btn" type="button" title="پخش تمام‌صفحه ویدیو معرفی این حالت">
+                  <span>🎬 پخش سینمایی</span>
+                </button>
+              </div>
+              <div class="mw-preview-info">
+                <div class="mw-preview-meta-line">
+                  <span id="mw-preview-code">BLACKLIST #09 · HIGHWAY BLITZ</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="mw-preview-heat" class="mw-preview-heat-txt">HEAT 2</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="mw-preview-bounty">x1.0 · جایزه مراحل</span>
+                </div>
+                <div id="mw-preview-title" class="mw-preview-title">اتوبان نئونی یک‌طرفه</div>
+                <div id="mw-preview-brief" class="mw-preview-brief">ترافیک نئو-توکیو را بشکاف، دریفت بکش و ۴ مرحله شبانه را فتح کن.</div>
+              </div>
+            </div>
 
             <!-- Serious Mode Highlight Notice -->
             <div id="serious-mode-notice" class="serious-notice-card" style="display:none;">
@@ -647,70 +710,189 @@
       </div>
     </div>
 
-    <!-- Screen 2: Garage & Upgrades -->
-    <div id="garage-screen" class="screen-overlay hidden">
-      <div class="menu-card">
-        <div class="garage-header">
-          <span style="font-weight:700; font-size:1.1rem">گاراژ ماشین‌ها</span>
-          <div class="garage-coins">سکه: <span id="garage-coins-val">0</span></div>
+    <!-- Screen 2: Need for Speed Most Wanted Safehouse Garage -->
+    <div id="garage-screen" class="screen-overlay mw-garage-overlay hidden">
+      <!-- Live Safehouse Warehouse Looping Video Backdrop -->
+      <div class="mw-garage-backdrop">
+        <video id="garage-bg-video" class="mw-garage-bg-video" autoplay muted loop playsinline preload="metadata" poster="src/assets/images/mw_safehouse_garage_1796211119741.jpg" src="assets/videos/mode_garage.mp4"></video>
+        <div class="mw-garage-vignette"></div>
+        <div class="mw-garage-beam"></div>
+      </div>
+
+      <div class="mw-garage-shell">
+        <!-- Top 3-Zone Safehouse Header Bar -->
+        <header class="mw-garage-topbar">
+          <div class="mw-garage-brand">
+            <span class="mw-garage-kicker">ROCKPORT SAFEHOUSE · BAY 01</span>
+            <h2 class="mw-garage-heading">گاراژ مخفی و تیونینگ شبگرد</h2>
+          </div>
+
+          <nav class="mw-garage-tabs" role="tablist" aria-label="بخش‌های گاراژ">
+            <button class="mw-gtab-btn active" data-gtab="performance" type="button">🔧 عملکرد و موتور</button>
+            <button class="mw-gtab-btn" data-gtab="visuals" type="button">🎨 رنگ و وینیل</button>
+            <button class="mw-gtab-btn" data-gtab="parts" type="button">⚡ قطعات ویژه</button>
+          </nav>
+
+          <div class="mw-garage-top-actions">
+            <div class="mw-bank-readout">
+              <span class="mw-bank-lbl">موجودی سکه</span>
+              <span id="garage-coins-val" class="mw-bank-val">0</span>
+            </div>
+            <button id="btn-close-garage" class="mw-back-btn" type="button">بازگشت به منو</button>
+          </div>
+        </header>
+
+        <!-- Main Widescreen Showroom Grid -->
+        <div class="mw-garage-grid">
+          <!-- RIGHT (Primary Focal Anchor): Live Animated 360° Turntable Stage -->
+          <section class="mw-showroom-stage">
+            <div class="mw-stage-toolbar">
+              <div class="mw-car-identity">
+                <div class="mw-car-meta-line">
+                  <span id="mw-car-index-label">01 / 05</span>
+                  <span aria-hidden="true">/</span>
+                  <span id="car-class" class="mw-car-class-txt">اسپرت شهری</span>
+                  <span aria-hidden="true">/</span>
+                  <span id="mw-car-heat-rating" class="mw-car-heat-txt">HEAT LV.2</span>
+                </div>
+                <h3 id="car-name" class="mw-car-title">Cyber Hatch</h3>
+              </div>
+
+              <div class="mw-stage-controls">
+                <button id="btn-garage-rev" class="mw-stage-btn mw-rev-btn" type="button">🔥 تست گاز موتور</button>
+                <button id="btn-garage-spin" class="mw-stage-btn active" type="button">🔄 چرخش گردان</button>
+                <button id="btn-garage-cinema" class="mw-stage-btn" type="button">🎬 ویدیو گاراژ</button>
+              </div>
+            </div>
+
+            <div class="mw-turntable-viewport">
+              <button id="garage-prev" class="mw-arrow-btn mw-arrow-prev" type="button" aria-label="خودروی قبلی">❯</button>
+              <canvas id="car-preview-canvas"></canvas>
+              <button id="garage-next" class="mw-arrow-btn mw-arrow-next" type="button" aria-label="خودروی بعدی">❮</button>
+              <div id="mw-garage-flash" class="mw-garage-flash"></div>
+              <div id="mw-garage-toast" class="mw-garage-toast hidden"></div>
+            </div>
+
+            <!-- 5-Car Quick Filmstrip Selector -->
+            <div id="mw-garage-filmstrip" class="mw-garage-filmstrip"></div>
+          </section>
+
+          <!-- LEFT: Industrial Carbon & Amber Tuning Rack -->
+          <aside class="mw-tuning-rack">
+            <!-- Always-Visible Performance Telemetry Bars (NFS MW Style) -->
+            <div class="mw-telemetry-block">
+              <div class="mw-block-header">
+                <span>شاخص‌های فنی خودرو</span>
+                <span id="mw-overall-rating" class="mw-rating-num">RATING 74</span>
+              </div>
+              <div class="mw-stats-list">
+                <div id="stat-speed" class="mw-stat-row">
+                  <div class="mw-stat-top">
+                    <span class="mw-stat-name">سرعت نهایی (Top Speed)</span>
+                    <span class="stat-val mw-stat-val">140 km/h</span>
+                  </div>
+                  <div class="mw-stat-bar-outer"><div class="stat-bar-inner mw-stat-bar-inner"></div></div>
+                </div>
+
+                <div id="stat-accel" class="mw-stat-row">
+                  <div class="mw-stat-top">
+                    <span class="mw-stat-name">شتاب اولیه (Acceleration)</span>
+                    <span class="stat-val mw-stat-val">5.5</span>
+                  </div>
+                  <div class="mw-stat-bar-outer"><div class="stat-bar-inner mw-stat-bar-inner"></div></div>
+                </div>
+
+                <div id="stat-handling" class="mw-stat-row">
+                  <div class="mw-stat-top">
+                    <span class="mw-stat-name">فرمان‌پذیری و دریفت (Handling)</span>
+                    <span class="stat-val mw-stat-val">6.5</span>
+                  </div>
+                  <div class="mw-stat-bar-outer"><div class="stat-bar-inner mw-stat-bar-inner"></div></div>
+                </div>
+
+                <div id="stat-nitro" class="mw-stat-row">
+                  <div class="mw-stat-top">
+                    <span class="mw-stat-name">ظرفیت نیتروژن (N2O Tank)</span>
+                    <span class="stat-val mw-stat-val">5.0s</span>
+                  </div>
+                  <div class="mw-stat-bar-outer"><div class="stat-bar-inner mw-stat-bar-inner"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Panels Container -->
+            <div class="mw-tab-panels">
+              <!-- TAB 1: Performance Upgrades -->
+              <div id="mw-tab-performance" class="mw-tab-pane active">
+                <div class="mw-upgrade-grid">
+                  <div class="mw-upgrade-card">
+                    <div class="mw-upg-info">
+                      <span class="mw-upg-title">موتور و گیربکس</span>
+                      <div id="pips-topSpeed" class="mw-upg-pips"></div>
+                    </div>
+                    <button id="upgrade-speed" class="mw-upg-btn" type="button">+ (200 $)</button>
+                  </div>
+                  <div class="mw-upgrade-card">
+                    <div class="mw-upg-info">
+                      <span class="mw-upg-title">توربوشارژر و شتاب</span>
+                      <div id="pips-accel" class="mw-upg-pips"></div>
+                    </div>
+                    <button id="upgrade-accel" class="mw-upg-btn" type="button">+ (200 $)</button>
+                  </div>
+                  <div class="mw-upgrade-card">
+                    <div class="mw-upg-info">
+                      <span class="mw-upg-title">سیستم تعلیق و دریفت</span>
+                      <div id="pips-handling" class="mw-upg-pips"></div>
+                    </div>
+                    <button id="upgrade-handling" class="mw-upg-btn" type="button">+ (200 $)</button>
+                  </div>
+                  <div class="mw-upgrade-card">
+                    <div class="mw-upg-info">
+                      <span class="mw-upg-title">مخزن نیتروژن N2O</span>
+                      <div id="pips-nitro" class="mw-upg-pips"></div>
+                    </div>
+                    <button id="upgrade-nitro" class="mw-upg-btn" type="button">+ (200 $)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: Visuals (Paint + Underglow + MW Vinyl Liveries) -->
+              <div id="mw-tab-visuals" class="mw-tab-pane hidden">
+                <div class="mw-visual-group">
+                  <span class="mw-visual-lbl">رنگ بدنه متالیک</span>
+                  <div id="paint-palette" class="color-palette mw-palette"></div>
+                </div>
+                <div class="mw-visual-group">
+                  <span class="mw-visual-lbl">نور نئون زیر شاسی (Underglow)</span>
+                  <div id="underglow-palette" class="color-palette mw-palette"></div>
+                </div>
+                <div class="mw-visual-group">
+                  <span class="mw-visual-lbl">طرح وینیل و بدنه Most Wanted</span>
+                  <div id="vinyl-palette" class="mw-vinyl-grid"></div>
+                </div>
+              </div>
+
+              <!-- TAB 3: Special Junkman Parts -->
+              <div id="mw-tab-parts" class="mw-tab-pane hidden">
+                <div class="mw-parts-intro">قطعات کمیاب با تکمیل مأموریت‌های روزانه و هفتگی آزاد شده و روی تمام خودروهای گاراژ اعمال می‌شوند.</div>
+                <div id="garage-special-parts" class="mw-special-parts-list"></div>
+              </div>
+            </div>
+
+            <!-- Primary Bottom Action Dock -->
+            <div class="mw-rack-footer">
+              <button id="garage-action-btn" class="mw-primary-cta" type="button">انتخاب ماشین</button>
+              <button id="btn-garage-race-now" class="mw-launch-cta" type="button">🏁 ورود مستقیم به مسابقه</button>
+            </div>
+          </aside>
         </div>
-
-        <canvas id="car-preview-canvas"></canvas>
-
-        <div class="car-navigation">
-          <button id="garage-prev" class="nav-arrow-btn">❯</button>
-          <div class="car-info">
-            <div id="car-name" class="car-name">Cyber Hatch</div>
-            <div id="car-class" class="car-class">اسپرت شهری</div>
-          </div>
-          <button id="garage-next" class="nav-arrow-btn">❮</button>
-        </div>
-
-        <div class="stats-list">
-          <div id="stat-speed" class="stat-row">
-            <span class="stat-name">سرعت نهایی</span>
-            <div class="stat-bar-outer"><div class="stat-bar-inner"></div></div>
-            <span class="stat-val">140</span>
-            <button id="upgrade-speed" class="nav-arrow-btn" style="width:auto; height:28px; padding:0 8px; font-size:0.75rem; margin-right:6px;">+</button>
-          </div>
-
-          <div id="stat-accel" class="stat-row">
-            <span class="stat-name">شتاب اولیه</span>
-            <div class="stat-bar-outer"><div class="stat-bar-inner"></div></div>
-            <span class="stat-val">5.5</span>
-            <button id="upgrade-accel" class="nav-arrow-btn" style="width:auto; height:28px; padding:0 8px; font-size:0.75rem; margin-right:6px;">+</button>
-          </div>
-
-          <div id="stat-handling" class="stat-row">
-            <span class="stat-name">فرمان‌پذیری</span>
-            <div class="stat-bar-outer"><div class="stat-bar-inner"></div></div>
-            <span class="stat-val">6.5</span>
-            <button id="upgrade-handling" class="nav-arrow-btn" style="width:auto; height:28px; padding:0 8px; font-size:0.75rem; margin-right:6px;">+</button>
-          </div>
-
-          <div id="stat-nitro" class="stat-row">
-            <span class="stat-name">ظرفیت نیترو</span>
-            <div class="stat-bar-outer"><div class="stat-bar-inner"></div></div>
-            <span class="stat-val">5.0s</span>
-            <button id="upgrade-nitro" class="nav-arrow-btn" style="width:auto; height:28px; padding:0 8px; font-size:0.75rem; margin-right:6px;">+</button>
-          </div>
-        </div>
-
-        <div class="customization-section">
-          <span style="font-size:0.8rem; color:var(--text-dim)">رنگ بدنه ماشین:</span>
-          <div id="paint-palette" class="color-palette"></div>
-          <span style="font-size:0.8rem; color:var(--text-dim); margin-top:6px;">نور نئون زیر ماشین (Underglow):</span>
-          <div id="underglow-palette" class="color-palette"></div>
-        </div>
-
-        <button id="garage-action-btn" class="btn-primary" style="margin-top:8px;">انتخاب ماشین</button>
-        <button id="btn-close-garage" class="btn-secondary">بازگشت به منو</button>
       </div>
     </div>
 
     <!-- Screen 3: Missions & Daily/Weekly Challenges Modal -->
     <div id="missions-screen" class="screen-overlay hidden">
-      <div class="menu-card" style="max-width:560px;">
+      <video class="modal-ambient-video" autoplay muted loop playsinline preload="none" src="assets/videos/mode_grandprix.mp4"></video>
+      <div class="menu-card" style="max-width:560px; position:relative; z-index:2;">
         <h3 style="font-size:1.3rem; margin-bottom:6px; color:var(--yellow-neon)">🎯 مأموریت‌های روزانه، هفتگی و قطعات خاص</h3>
         <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:10px;">چالش‌ها را تکمیل کنید تا سکه و قطعات تیونینگ دائمی آزاد شوند!</p>
 
@@ -735,7 +917,8 @@
 
     <!-- Screen 3b: Global & Friends Leaderboard Modal -->
     <div id="leaderboard-modal" class="screen-overlay hidden">
-      <div class="menu-card leaderboard-card">
+      <video class="modal-ambient-video" autoplay muted loop playsinline preload="none" src="assets/videos/mode_timetrial.mp4"></video>
+      <div class="menu-card leaderboard-card" style="position:relative; z-index:2;">
         <h3 style="font-size:1.35rem; margin-bottom:4px; color:var(--yellow-neon)">🏆 جدول رده‌بندی رانندگان (Leaderboard)</h3>
         <p style="font-size:0.78rem; color:var(--text-dim); margin-bottom:12px;">رکوردهای خود را در تمام حالت‌ها با سایر رانندگان مقایسه کنید</p>
 
@@ -802,7 +985,8 @@
 
     <!-- Screen 4: Game Over Screen -->
     <div id="game-over-screen" class="screen-overlay hidden">
-      <div class="menu-card">
+      <video class="modal-ambient-video" autoplay muted loop playsinline preload="none" src="assets/videos/mode_police.mp4"></video>
+      <div class="menu-card" style="position:relative; z-index:2;">
         <h2 style="font-family:var(--font-arcade); font-size:2rem; color:#ff0055; text-shadow:0 0 20px #ff0055; margin-bottom:6px;">CRASHED!</h2>
         <div id="new-record-tag" class="new-record-tag" style="display:none;">رکورد جدید ثبت شد!</div>
 
@@ -991,6 +1175,11 @@
             <span>حالت سبک و پرسرعت (سیستم‌های ضعیف)</span>
             <div id="perf-toggle" class="toggle-switch"><div class="toggle-knob"></div></div>
           </div>
+
+          <div class="settings-item">
+            <span>ویدیوهای سینمایی ورود به حالت‌ها (سبک Most Wanted)</span>
+            <div id="mode-cinema-toggle" class="toggle-switch on"><div class="toggle-knob"></div></div>
+          </div>
         </div>
 
         <div style="background:rgba(0,0,0,0.3); border-radius:14px; padding:12px; text-align:right; font-size:0.85rem; color:var(--text-dim); margin-bottom:16px; line-height:1.8;">
@@ -1095,6 +1284,7 @@
 
     <!-- Screen 9: Cinematic Outro & Hollywood Credits Roll Screen -->
     <div id="game-outro-screen" class="screen-overlay hidden outro-screen-overlay">
+      <video class="modal-ambient-video" autoplay muted loop playsinline preload="none" src="assets/videos/outro.mp4"></video>
       <div class="cinematic-bar bar-top">
         <div class="cinematic-bar-inner">
           <span class="bar-tag">SHABGARD 2077</span>

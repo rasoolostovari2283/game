@@ -302,6 +302,14 @@ const AVAILABLE_UNDERGLOWS = [
   'none'
 ];
 
+const AVAILABLE_VINYLS = [
+  { id: 'none', name: 'بدنه فابریک', accent: '#64748b' },
+  { id: 'mw_gtr', name: 'طرح Most Wanted GTR', accent: '#2563eb' },
+  { id: 'racing_dual', name: 'خط مسابقه دوتایی', accent: '#f59e0b' },
+  { id: 'tribal_flame', name: 'خطوط تیونینگ خیابانی', accent: '#ef4444' },
+  { id: 'carbon_hood', name: 'کاپوت کربن مسابقه‌ای', accent: '#1e293b' }
+];
+
 class CarManager {
   constructor() {
     this.cars = JSON.parse(JSON.stringify(CAR_CATALOG));
@@ -311,6 +319,7 @@ class CarManager {
     this.upgrades = {};
     this.customColors = {};
     this.customUnderglows = {};
+    this.customVinyls = {};
     this.loadData();
   }
 
@@ -325,6 +334,7 @@ class CarManager {
         this.upgrades = data.upgrades || {};
         this.customColors = data.customColors || {};
         this.customUnderglows = data.customUnderglows || {};
+        this.customVinyls = data.customVinyls || {};
         if (data.unlocked) {
           data.unlocked.forEach(id => {
             const car = this.cars.find(c => c.id === id);
@@ -347,7 +357,8 @@ class CarManager {
         unlocked: unlockedIds,
         upgrades: this.upgrades,
         customColors: this.customColors,
-        customUnderglows: this.customUnderglows
+        customUnderglows: this.customUnderglows,
+        customVinyls: this.customVinyls
       };
       localStorage.setItem('neon_highway_save_v1', JSON.stringify(data));
     } catch (e) {
@@ -367,6 +378,10 @@ class CarManager {
     return this.customUnderglows[carId] || this.cars.find(c => c.id === carId)?.defaultUnderglow || '#00f2ff';
   }
 
+  getCarVinyl(carId) {
+    return this.customVinyls[carId] || (carId === 'cyber_hatch' ? 'mw_gtr' : 'none');
+  }
+
   setCarColor(carId, color) {
     this.customColors[carId] = color;
     this.saveData();
@@ -374,6 +389,11 @@ class CarManager {
 
   setCarUnderglow(carId, color) {
     this.customUnderglows[carId] = color;
+    this.saveData();
+  }
+
+  setCarVinyl(carId, vinylId) {
+    this.customVinyls[carId] = vinylId;
     this.saveData();
   }
 
@@ -463,7 +483,8 @@ function drawCar(ctx, x, y, width, length, color, options = {}) {
     health = 100,
     defaultColor = null,
     turnSignal = 0,
-    lowSpec = false
+    lowSpec = false,
+    vinyl = 'none'
   } = options;
 
   ctx.save();
@@ -540,6 +561,69 @@ function drawCar(ctx, x, y, width, length, color, options = {}) {
     ctx.fillRect(halfW - 1, -halfL + 14, 4, 18);
     ctx.fillRect(-halfW - 3, halfL - 28, 4, 18);
     ctx.fillRect(halfW - 1, halfL - 28, 4, 18);
+  }
+
+  // 3b. Custom NFS Most Wanted Body Vinyl Livery Overlay
+  if (vinyl && vinyl !== 'none') {
+    ctx.save();
+    ctx.globalAlpha = 0.78;
+    if (vinyl === 'mw_gtr') {
+      // Iconic Most Wanted Cobalt Blue & Silver slanted side stripes hugging chassis fenders
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.moveTo(-halfW + 6, -halfL + 16);
+      ctx.lineTo(-halfW + 13, -halfL + 12);
+      ctx.lineTo(-halfW + 14, halfL - 15);
+      ctx.lineTo(-halfW + 6, halfL - 18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(halfW - 6, -halfL + 16);
+      ctx.lineTo(halfW - 13, -halfL + 12);
+      ctx.lineTo(halfW - 14, halfL - 15);
+      ctx.lineTo(halfW - 6, halfL - 18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-halfW + 13, -halfL + 13);
+      ctx.lineTo(-halfW + 14, halfL - 16);
+      ctx.moveTo(halfW - 13, -halfL + 13);
+      ctx.lineTo(halfW - 14, halfL - 16);
+      ctx.stroke();
+    } else if (vinyl === 'racing_dual') {
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-5.5, -halfL + 4, 3.6, length - 8);
+      ctx.fillRect(1.9, -halfL + 4, 3.6, length - 8);
+    } else if (vinyl === 'tribal_flame') {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(-halfW + 2, -halfL + 18);
+      ctx.lineTo(-halfW + 12, -halfL + 36);
+      ctx.lineTo(-halfW + 5, -halfL + 48);
+      ctx.lineTo(-halfW + 11, halfL - 14);
+      ctx.lineTo(-halfW + 2, halfL - 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(halfW - 2, -halfL + 18);
+      ctx.lineTo(halfW - 12, -halfL + 36);
+      ctx.lineTo(halfW - 5, -halfL + 48);
+      ctx.lineTo(halfW - 11, halfL - 14);
+      ctx.lineTo(halfW - 2, halfL - 12);
+      ctx.closePath();
+      ctx.fill();
+    } else if (vinyl === 'carbon_hood') {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(-halfW + 6, -halfL + 5, width - 12, length * 0.28);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-halfW + 6, -halfL + 5, width - 12, length * 0.28);
+    }
+    ctx.restore();
   }
 
   // 4. Crisp Headlight Bulbs

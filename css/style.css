@@ -4144,4 +4144,1273 @@ html, body {
   }
 }
 
+/* ============================================================================
+   NEED FOR SPEED: MOST WANTED — LIVE VIDEO BACKDROPS, MODE STINGERS & SAFEHOUSE
+   ============================================================================ */
+
+/* 1. Live Ambient Video Layers (Main Menu + Modals) */
+.start-ambient-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.54;
+  filter: saturate(1.12) contrast(1.08);
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.start-cover-vignette {
+  z-index: 2;
+}
+
+.modal-ambient-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.28;
+  filter: blur(4px) saturate(1.15) brightness(0.55);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 2. NFS Most Wanted Live Mode Preview Monitor inside Center Launcher */
+.mw-mode-preview-monitor {
+  --mw-accent: #f59e0b;
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 196px 1fr;
+  gap: 12px;
+  align-items: center;
+  background: rgba(10, 12, 16, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: right;
+  overflow: hidden;
+}
+
+.mw-preview-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #07080b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mw-preview-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mw-preview-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.72) 100%);
+  pointer-events: none;
+}
+
+.mw-preview-play-btn {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 14, 18, 0.85);
+  color: #f8fafc;
+  font-family: var(--font-persian);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.mw-preview-play-btn:hover {
+  background: var(--mw-accent);
+  color: #090b0f;
+  border-color: var(--mw-accent);
+  transform: translateY(-1px);
+}
+
+.mw-preview-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mw-preview-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-family: var(--font-arcade), var(--font-persian);
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.mw-preview-heat-txt {
+  color: var(--mw-accent);
+  font-weight: 800;
+}
+
+.mw-preview-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+
+.mw-preview-brief {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .mw-mode-preview-monitor {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 3. NFS Most Wanted Mode-Entry Stinger Overlay */
+.mw-mode-cinema-overlay {
+  --mw-accent: #f59e0b;
+  position: fixed;
+  inset: 0;
+  z-index: 3600;
+  background: #050608;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  opacity: 1;
+  transition: opacity 0.24s ease;
+}
+
+.mw-mode-cinema-overlay.hidden {
+  display: none !important;
+}
+
+.mw-mode-cinema-overlay.mw-exiting {
+  opacity: 0;
+}
+
+.mw-mode-cinema-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+  filter: contrast(1.12) saturate(1.16);
+}
+
+.mw-mode-cinema-overlay.mw-active .mw-mode-cinema-video {
+  animation: mwVideoDrift 4.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mwVideoDrift {
+  0% { transform: scale(1.12); filter: contrast(1.3) brightness(1.35) saturate(0.8); }
+  12% { transform: scale(1.05); filter: contrast(1.14) brightness(1.0) saturate(1.18); }
+  100% { transform: scale(1.0); filter: contrast(1.12) brightness(0.96) saturate(1.15); }
+}
+
+.mw-cinema-grain {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mw-cinema-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(6, 7, 10, 0.72) 0%, rgba(6, 7, 10, 0.15) 36%, rgba(6, 7, 10, 0.88) 84%, rgba(6, 7, 10, 0.96) 100%),
+    radial-gradient(circle at 75% 30%, rgba(245, 158, 11, 0.14), transparent 55%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.mw-shutter-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: #06070a;
+  z-index: 4;
+}
+
+.mw-shutter-top {
+  top: 0;
+  transform: translateY(-100%);
+}
+
+.mw-shutter-bottom {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+.mw-mode-cinema-overlay.mw-active .mw-shutter-top {
+  animation: mwShutterTopIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mw-mode-cinema-overlay.mw-active .mw-shutter-bottom {
+  animation: mwShutterBotIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mwShutterTopIn {
+  to { transform: translateY(0); }
+}
+
+@keyframes mwShutterBotIn {
+  to { transform: translateY(0); }
+}
+
+.mw-hazard-stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--mw-accent) 0px,
+    var(--mw-accent) 16px,
+    #0b0c0e 16px,
+    #0b0c0e 30px
+  );
+  opacity: 0.92;
+}
+
+.mw-hazard-top { top: 52px; }
+.mw-hazard-bottom { bottom: 52px; }
+
+.mw-flash-cut {
+  position: absolute;
+  inset: 0;
+  background: #fffbeb;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.mw-mode-cinema-overlay.mw-active .mw-flash-cut {
+  animation: mwFlashPulse 0.45s ease-out forwards;
+}
+
+@keyframes mwFlashPulse {
+  0% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
+.mw-cinema-dossier {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto 74px;
+  padding: 22px 32px;
+  text-align: right;
+  opacity: 0;
+  transform: translateX(34px);
+}
+
+.mw-mode-cinema-overlay.mw-active .mw-cinema-dossier {
+  animation: mwDossierSlam 0.48s 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mwDossierSlam {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.mw-dossier-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-arcade), var(--font-persian);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #e2e8f0;
+  margin-bottom: 6px;
+}
+
+.mw-dossier-code {
+  color: var(--mw-accent);
+}
+
+.mw-dossier-sep {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.mw-dossier-heat {
+  color: #f8fafc;
+}
+
+.mw-dossier-title {
+  margin: 0;
+  font-size: clamp(2rem, 4.4vw, 3.35rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.15;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+}
+
+.mw-dossier-subtitle {
+  margin-top: 4px;
+  font-family: var(--font-arcade), var(--font-persian);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--mw-accent);
+}
+
+.mw-dossier-brief {
+  margin: 12px 0 18px;
+  max-width: 680px;
+  font-size: 1.02rem;
+  color: #e2e8f0;
+  line-height: 1.65;
+}
+
+.mw-dossier-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mw-dossier-bounty-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mw-bounty-lbl {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.mw-bounty-val {
+  font-family: var(--font-arcade), var(--font-persian);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fef3c7;
+  font-variant-numeric: tabular-nums;
+}
+
+.mw-cinema-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mw-cinema-btn-ghost {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 18, 24, 0.72);
+  color: #e2e8f0;
+  font-family: var(--font-persian);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mw-cinema-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mw-cinema-btn-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--mw-accent);
+  background: var(--mw-accent);
+  color: #090b0f;
+  font-family: var(--font-persian);
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mw-cinema-btn-skip:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.mw-cinema-btn-skip kbd {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.22);
+  color: #090b0f;
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.mw-cinema-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 8;
+}
+
+.mw-cinema-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--mw-accent);
+  transition: width 0.08s linear;
+}
+
+/* 4. NEED FOR SPEED MOST WANTED SAFEHOUSE GARAGE (#garage-screen) */
+.mw-garage-overlay {
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  background: #07080a !important;
+  overflow: hidden;
+}
+
+.mw-garage-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mw-garage-bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.76;
+  filter: contrast(1.08) saturate(1.12);
+}
+
+.mw-garage-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 60% 48%, rgba(245, 158, 11, 0.08) 0%, rgba(7, 8, 10, 0.62) 62%, rgba(5, 6, 8, 0.92) 100%),
+    linear-gradient(180deg, rgba(6, 7, 10, 0.78) 0%, rgba(6, 7, 10, 0.14) 24%, rgba(6, 7, 10, 0.22) 76%, rgba(6, 7, 10, 0.88) 100%);
+}
+
+.mw-garage-beam {
+  position: absolute;
+  top: -12%;
+  right: 20%;
+  width: 56%;
+  height: 75%;
+  background: radial-gradient(ellipse at top, rgba(251, 191, 36, 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+.mw-garage-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 18px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Top 3-Zone Safehouse Bar */
+.mw-garage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 20px;
+  background: rgba(11, 13, 17, 0.84);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.mw-garage-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.mw-garage-kicker {
+  font-family: var(--font-arcade);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.mw-garage-heading {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.mw-garage-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.mw-gtab-btn {
+  padding: 8px 16px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: var(--font-persian);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mw-gtab-btn:hover {
+  color: #f8fafc;
+}
+
+.mw-gtab-btn.active {
+  background: #f59e0b;
+  color: #090b0f;
+  font-weight: 900;
+}
+
+.mw-garage-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.mw-bank-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
+.mw-bank-lbl {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.mw-bank-val {
+  font-family: var(--font-arcade);
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+
+.mw-back-btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  font-family: var(--font-persian);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.mw-back-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+/* Main 2-Column Showroom Layout */
+.mw-garage-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(350px, 440px);
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* Right Column (RTL First): Live Turntable Stage */
+.mw-showroom-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(10, 12, 16, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 16px 20px;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.mw-stage-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 3;
+}
+
+.mw-car-identity {
+  text-align: right;
+}
+
+.mw-car-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-arcade), var(--font-persian);
+  font-size: 0.74rem;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.mw-car-heat-txt {
+  color: #f59e0b;
+  font-weight: 800;
+}
+
+.mw-car-title {
+  margin: 2px 0 0;
+  font-family: var(--font-arcade), var(--font-persian);
+  font-size: clamp(1.55rem, 2.4vw, 2.25rem);
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+}
+
+.mw-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mw-stage-btn {
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 14, 19, 0.78);
+  color: #e2e8f0;
+  font-family: var(--font-persian);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.mw-stage-btn:hover {
+  border-color: rgba(245, 158, 11, 0.6);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.mw-stage-btn.active {
+  border-color: rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+}
+
+.mw-rev-btn {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+}
+
+.mw-rev-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+/* Turntable Canvas Viewport */
+.mw-turntable-viewport {
+  flex: 1;
+  min-height: 260px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mw-garage-overlay #car-preview-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  margin: 0 !important;
+  display: block;
+}
+
+.mw-arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 64px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 13, 18, 0.76);
+  color: #f8fafc;
+  font-size: 1.35rem;
+  cursor: pointer;
+  z-index: 4;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.mw-arrow-btn:hover {
+  background: #f59e0b;
+  color: #090b0f;
+  border-color: #f59e0b;
+}
+
+.mw-arrow-prev { right: 6px; }
+.mw-arrow-next { left: 6px; }
+
+.mw-garage-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(254, 243, 199, 0.45), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.mw-garage-flash.active {
+  animation: mwFlashPulse 0.32s ease-out forwards;
+}
+
+.mw-garage-toast {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translate(-50%, 10px);
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: rgba(11, 13, 17, 0.94);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fef3c7;
+  font-size: 0.84rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mw-garage-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* 5-Car Bottom Filmstrip */
+.mw-garage-filmstrip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  z-index: 3;
+}
+
+.mw-film-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(12, 14, 19, 0.82);
+  color: #cbd5e1;
+  font-family: var(--font-persian);
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.mw-film-card:hover {
+  border-color: rgba(245, 158, 11, 0.5);
+  transform: translateY(-2px);
+}
+
+.mw-film-card.active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  color: #ffffff;
+}
+
+.mw-film-num {
+  font-family: var(--font-arcade);
+  font-size: 0.66rem;
+  color: #f59e0b;
+  font-weight: 800;
+}
+
+.mw-film-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.mw-film-meta {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.mw-film-card.owned .mw-film-meta {
+  color: #34d399;
+}
+
+/* Left Column: Industrial Tuning Rack */
+.mw-tuning-rack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: rgba(12, 14, 18, 0.90);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.mw-telemetry-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mw-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.mw-rating-num {
+  font-family: var(--font-arcade);
+  font-size: 0.82rem;
+  color: #f59e0b;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.mw-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mw-stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mw-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.mw-stat-name {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.mw-stat-val {
+  font-family: var(--font-arcade);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: auto !important;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.mw-stat-bar-outer {
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.mw-stat-bar-inner {
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tab Panels */
+.mw-tab-panels {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mw-tab-pane.hidden {
+  display: none !important;
+}
+
+.mw-upgrade-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mw-upgrade-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mw-upg-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+}
+
+.mw-upg-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.mw-upg-pips {
+  display: flex;
+  gap: 5px;
+}
+
+.mw-pip {
+  width: 22px;
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mw-pip.filled {
+  background: #f59e0b;
+}
+
+.mw-upg-btn {
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fef3c7;
+  font-family: var(--font-persian);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mw-upg-btn:hover:not(:disabled) {
+  background: #f59e0b;
+  color: #090b0f;
+}
+
+.mw-upg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mw-upg-btn.is-max {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  opacity: 1;
+}
+
+/* Visuals Tab */
+.mw-visual-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  text-align: right;
+}
+
+.mw-visual-lbl {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.mw-palette {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
+
+.mw-vinyl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mw-vinyl-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  color: #e2e8f0;
+  font-family: var(--font-persian);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: right;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mw-vinyl-btn:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.mw-vinyl-btn.active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+  color: #ffffff;
+}
+
+.mw-vinyl-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Special Parts Tab */
+.mw-parts-intro {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  line-height: 1.55;
+  margin-bottom: 10px;
+  text-align: right;
+}
+
+.mw-special-parts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mw-part-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: right;
+}
+
+.mw-part-row.owned {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.mw-part-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mw-part-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.mw-part-desc {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.mw-part-state {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.mw-part-row.owned .mw-part-state {
+  color: #34d399;
+}
+
+.mw-part-empty {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  padding: 14px;
+  text-align: center;
+}
+
+/* Rack Bottom Actions */
+.mw-rack-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: auto;
+}
+
+.mw-primary-cta {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 9px;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-family: var(--font-persian);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mw-primary-cta.is-locked {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #090b0f;
+}
+
+.mw-primary-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mw-launch-cta {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 9px;
+  border: 1px solid #fbbf24;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #090b0f;
+  font-family: var(--font-persian);
+  font-size: 0.98rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mw-launch-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+@media (max-width: 1024px) {
+  .mw-garage-overlay {
+    overflow-y: auto;
+  }
+  .mw-garage-shell {
+    height: auto;
+    min-height: 100%;
+    padding: 14px;
+  }
+  .mw-garage-topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .mw-garage-grid {
+    grid-template-columns: 1fr;
+  }
+  .mw-garage-filmstrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-mode-cinema-overlay.mw-active .mw-mode-cinema-video,
+  .mw-mode-cinema-overlay.mw-active .mw-flash-cut,
+  .mw-mode-cinema-overlay.mw-active .mw-cinema-dossier {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
 

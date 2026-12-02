@@ -816,6 +816,17 @@ class GameEngine {
         this.setLowSpecMode(!this.lowSpecMode);
       });
     }
+
+    // NFS Most Wanted Mode-Entry Video Stingers toggle
+    const modeCinemaToggle = document.getElementById('mode-cinema-toggle');
+    if (modeCinemaToggle && window.cinematicManager) {
+      modeCinemaToggle.classList.toggle('on', window.cinematicManager.modeCinematicsEnabled);
+      modeCinemaToggle.addEventListener('click', () => {
+        const next = !window.cinematicManager.modeCinematicsEnabled;
+        window.cinematicManager.setModeCinematicsEnabled(next);
+        modeCinemaToggle.classList.toggle('on', next);
+      });
+    }
   }
 
   cycleCameraMode() {
@@ -909,12 +920,41 @@ class GameEngine {
     }
   }
 
-  startGame(mode = 'one_way', stageIndex = 0, isEndless = false) {
+  startGame(mode = 'one_way', stageIndex = 0, isEndless = false, skipModeCinema = false) {
     if (this._gameOverTimeout) {
       clearTimeout(this._gameOverTimeout);
       this._gameOverTimeout = null;
     }
 
+    this.stopGarageLoop();
+
+    // Play NFS Most Wanted Mode-Entry Video Stinger when entering a mode from menu/garage
+    const params = new URLSearchParams(window.location.search);
+    const shouldPlayStinger = !skipModeCinema
+      && !isEndless
+      && (stageIndex === 0 || stageIndex === undefined)
+      && !params.get('autostart')
+      && window.cinematicManager
+      && typeof window.cinematicManager.playModeIntro === 'function'
+      && window.cinematicManager.modeCinematicsEnabled
+      && !window.cinematicManager.isModeStingerOpen;
+
+    if (shouldPlayStinger) {
+      document.getElementById('start-screen')?.classList.add('hidden');
+      document.getElementById('garage-screen')?.classList.add('hidden');
+      document.getElementById('game-over-screen')?.classList.add('hidden');
+      document.getElementById('mode-result-modal')?.classList.add('hidden');
+      this._pauseAmbientModalVideos();
+      window.cinematicManager.playModeIntro(mode, () => {
+        this._launchGameNow(mode, stageIndex, isEndless);
+      });
+      return;
+    }
+
+    this._launchGameNow(mode, stageIndex, isEndless);
+  }
+
+  _launchGameNow(mode = 'one_way', stageIndex = 0, isEndless = false) {
     this.gameMode = mode;
     if (this.seriousManager) {
       this.seriousManager.startSession(this.gameMode);
@@ -2198,6 +2238,7 @@ class GameEngine {
       drawCar(ctx, this.player.x, drawY, car.width * jumpScale, car.length * jumpScale, color, {
         defaultColor: car.defaultColor,
         underglow: underglow,
+        vinyl: window.carManager.getCarVinyl(car.id),
         isBraking: this.keys.down,
         hasNitro: this.player.isNitroActive,
         style: car.style,
@@ -2588,10 +2629,18 @@ class GameEngine {
           seriousNotice.style.display = (this.gameMode === 'serious_test') ? 'block' : 'none';
         }
         this.renderModeSubSelector();
+        this.syncMenuModePreview(this.gameMode);
       });
     });
 
+    document.getElementById('btn-mode-preview-cinema')?.addEventListener('click', () => {
+      if (window.cinematicManager?.playModeIntro) {
+        window.cinematicManager.playModeIntro(this.gameMode, null, { force: true });
+      }
+    });
+
     this.renderModeSubSelector();
+    this.syncMenuModePreview(this.gameMode);
 
     document.querySelectorAll('.weather-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2615,16 +2664,19 @@ class GameEngine {
     document.getElementById('btn-quick-missions')?.addEventListener('click', () => {
       window.missionManager.renderMissionsUI();
       document.getElementById('missions-screen')?.classList.remove('hidden');
+      this._playModalAmbientVideo('missions-screen');
     });
 
     // Leaderboard Modal Handlers
     document.getElementById('btn-leaderboard')?.addEventListener('click', () => {
       window.leaderboardManager?.renderModal('highscore');
       document.getElementById('leaderboard-modal')?.classList.remove('hidden');
+      this._playModalAmbientVideo('leaderboard-modal');
     });
 
     document.getElementById('btn-close-leaderboard')?.addEventListener('click', () => {
       document.getElementById('leaderboard-modal')?.classList.add('hidden');
+      this._pauseAmbientModalVideos();
     });
 
     document.querySelectorAll('.lb-tab-btn').forEach(btn => {
@@ -2686,19 +2738,23 @@ class GameEngine {
     });
 
     document.getElementById('btn-close-garage')?.addEventListener('click', () => {
+      this.stopGarageLoop();
       document.getElementById('garage-screen')?.classList.add('hidden');
       document.getElementById('start-screen')?.classList.remove('hidden');
       this.setGameState('menu');
       this.updateMenuStats();
+      this.syncMenuModePreview(this.gameMode);
     });
 
     document.getElementById('btn-missions')?.addEventListener('click', () => {
       window.missionManager.renderMissionsUI();
       document.getElementById('missions-screen')?.classList.remove('hidden');
+      this._playModalAmbientVideo('missions-screen');
     });
 
     document.getElementById('btn-close-missions')?.addEventListener('click', () => {
       document.getElementById('missions-screen')?.classList.add('hidden');
+      this._pauseAmbientModalVideos();
     });
 
     document.getElementById('btn-settings')?.addEventListener('click', () => {
@@ -2823,12 +2879,14 @@ class GameEngine {
     document.getElementById('garage-prev')?.addEventListener('click', () => {
       const count = window.carManager.cars.length;
       window.carManager.currentCarIndex = (window.carManager.currentCarIndex - 1 + count) % count;
+      this.triggerGarageFlash();
       this.updateGarageView();
     });
 
     document.getElementById('garage-next')?.addEventListener('click', () => {
       const count = window.carManager.cars.length;
       window.carManager.currentCarIndex = (window.carManager.currentCarIndex + 1) % count;
+      this.triggerGarageFlash();
       this.updateGarageView();
     });
 
@@ -2838,16 +2896,101 @@ class GameEngine {
       if (!car.isUnlocked) {
         if (window.carManager.unlockCar(idx)) {
           window.soundSystem.playCoin();
+          this.triggerGarageRev(1.3);
+          this.showGarageToast(`🔓 خودروی ${car.name} با موفقیت خریداری شد!`);
           this.updateGarageView();
+        } else {
+          this.showGarageToast(`⚠️ سکه کافی نیست (نیاز به ${car.price.toLocaleString()} سکه)`);
         }
       } else {
         window.carManager.currentCarIndex = idx;
         window.carManager.saveData();
+        this.triggerGarageRev(0.9);
+        this.showGarageToast(`✓ ${car.name} آماده مسابقه است`);
         this.updateGarageView();
       }
     });
 
+    document.getElementById('btn-garage-race-now')?.addEventListener('click', () => {
+      const car = window.carManager.getCurrentCar();
+      if (!car.isUnlocked) {
+        this.showGarageToast('🔒 ابتدا این خودرو را بخرید یا خودروی آزادشده را انتخاب کنید');
+        return;
+      }
+      this.stopGarageLoop();
+      this.startGame(this.gameMode, 0, false);
+    });
+
+    // Most Wanted Garage Tabs (Performance / Visuals / Special Parts)
+    document.querySelectorAll('.mw-gtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.gtab;
+        document.querySelectorAll('.mw-gtab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.mw-tab-pane').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`mw-tab-${tab}`)?.classList.remove('hidden');
+        if (tab === 'parts') this.renderGarageSpecialParts();
+      });
+    });
+
+    // Safehouse Stage Controls: Engine Rev / Turntable Spin / Replay Garage Cinema
+    document.getElementById('btn-garage-rev')?.addEventListener('click', () => {
+      this.triggerGarageRev(1.35);
+      this.showGarageToast('🔥 تست گاز و نیترو — دور موتور ۸۵۰۰ RPM!');
+    });
+
+    document.getElementById('btn-garage-spin')?.addEventListener('click', (e) => {
+      this.garageAutoSpin = !this.garageAutoSpin;
+      e.currentTarget.classList.toggle('active', this.garageAutoSpin);
+      e.currentTarget.textContent = this.garageAutoSpin ? '🔄 چرخش گردان' : '📐 نمای ثابت';
+    });
+
+    document.getElementById('btn-garage-cinema')?.addEventListener('click', () => {
+      if (window.cinematicManager?.playModeIntro) {
+        window.cinematicManager.playModeIntro('garage', null, { force: true });
+      }
+    });
+
     this.renderColorPalettes();
+  }
+
+  _playModalAmbientVideo(screenId) {
+    const vid = document.querySelector(`#${screenId} .modal-ambient-video`);
+    if (vid) {
+      vid.muted = true;
+      vid.loop = true;
+      vid.play().catch(() => {});
+    }
+  }
+
+  _pauseAmbientModalVideos() {
+    document.querySelectorAll('.modal-ambient-video').forEach(v => {
+      try { v.pause(); } catch (e) {}
+    });
+  }
+
+  syncMenuModePreview(modeKey) {
+    if (!window.cinematicManager) return;
+    const cfg = window.cinematicManager.getModeConfig(modeKey);
+    if (!cfg) return;
+
+    const ambientVid = document.getElementById('start-ambient-video');
+    const previewVid = document.getElementById('mode-preview-video');
+    window.cinematicManager.syncAmbientVideo(ambientVid, modeKey);
+    window.cinematicManager.syncAmbientVideo(previewVid, modeKey);
+
+    const monitor = document.getElementById('mw-mode-preview-monitor');
+    if (monitor) {
+      monitor.style.setProperty('--mw-accent', cfg.accent || '#f59e0b');
+    }
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setTxt('mw-preview-code', cfg.code);
+    setTxt('mw-preview-heat', cfg.heat);
+    setTxt('mw-preview-bounty', cfg.bounty);
+    setTxt('mw-preview-title', cfg.title);
+    setTxt('mw-preview-brief', cfg.brief);
   }
 
   renderModeSubSelector() {
@@ -3112,6 +3255,7 @@ class GameEngine {
     drawCar(ctx, 0, 0, car.width, car.length, color, {
       defaultColor: car.defaultColor,
       underglow: underglow,
+      vinyl: window.carManager.getCarVinyl(car.id),
       isBraking: false,
       hasNitro: false,
       style: car.style,
@@ -3126,23 +3270,170 @@ class GameEngine {
     ctx.restore();
   }
 
-  openGarage() {
+  openGarage(skipCinema = false) {
+    const shouldPlay = !skipCinema
+      && window.cinematicManager
+      && typeof window.cinematicManager.playModeIntro === 'function'
+      && window.cinematicManager.modeCinematicsEnabled
+      && !window.cinematicManager.isModeStingerOpen;
+
+    if (shouldPlay) {
+      document.getElementById('start-screen')?.classList.add('hidden');
+      document.getElementById('game-over-screen')?.classList.add('hidden');
+      window.cinematicManager.playModeIntro('garage', () => {
+        this._openGarageNow();
+      });
+      return;
+    }
+
+    this._openGarageNow();
+  }
+
+  _openGarageNow() {
     this.setGameState('garage');
     document.getElementById('start-screen')?.classList.add('hidden');
     document.getElementById('garage-screen')?.classList.remove('hidden');
+
+    const bgVid = document.getElementById('garage-bg-video');
+    if (bgVid) {
+      bgVid.muted = true;
+      bgVid.play().catch(() => {});
+    }
+
+    if (this.garageAutoSpin === undefined) this.garageAutoSpin = true;
+    this.garageSpinAngle = this.garageSpinAngle || 0;
+    this.garageRevTimer = 0;
+    this.garageSmoke = [];
+
     this.updateGarageView();
+    this.renderGarageSpecialParts();
+    this.startGarageLoop();
+  }
+
+  startGarageLoop() {
+    this.stopGarageLoop();
+    let lastTs = performance.now();
+    const tick = (now) => {
+      if (this.gameState !== 'garage') {
+        this._garageRaf = null;
+        return;
+      }
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (this.garageAutoSpin) {
+        this.garageSpinAngle = (this.garageSpinAngle || 0) + dt * 0.42;
+      } else {
+        // Ease gently back to vertical showcase pose
+        this.garageSpinAngle = (this.garageSpinAngle || 0) * Math.max(0, 1 - dt * 5);
+      }
+
+      if (this.garageRevTimer > 0) {
+        this.garageRevTimer = Math.max(0, this.garageRevTimer - dt);
+        if (!this.garageSmoke) this.garageSmoke = [];
+        if (this.garageSmoke.length < 28) {
+          this.garageSmoke.push({
+            x: (Math.random() - 0.5) * 26,
+            y: 78 + Math.random() * 14,
+            vx: (Math.random() - 0.5) * 35,
+            vy: 38 + Math.random() * 48,
+            r: 8 + Math.random() * 10,
+            alpha: 0.55
+          });
+        }
+      }
+
+      if (this.garageSmoke && this.garageSmoke.length > 0) {
+        for (let i = this.garageSmoke.length - 1; i >= 0; i--) {
+          const p = this.garageSmoke[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.r += 22 * dt;
+          p.alpha -= 0.72 * dt;
+          if (p.alpha <= 0.02) this.garageSmoke.splice(i, 1);
+        }
+      }
+
+      this.renderCarPreview();
+      this._garageRaf = requestAnimationFrame(tick);
+    };
+    this._garageRaf = requestAnimationFrame(tick);
+  }
+
+  stopGarageLoop() {
+    if (this._garageRaf) {
+      cancelAnimationFrame(this._garageRaf);
+      this._garageRaf = null;
+    }
+    const bgVid = document.getElementById('garage-bg-video');
+    if (bgVid) {
+      try { bgVid.pause(); } catch (e) {}
+    }
+  }
+
+  triggerGarageFlash() {
+    const fl = document.getElementById('mw-garage-flash');
+    if (!fl) return;
+    fl.classList.remove('active');
+    void fl.offsetWidth;
+    fl.classList.add('active');
+  }
+
+  triggerGarageRev(duration = 1.1) {
+    this.garageRevTimer = Math.max(this.garageRevTimer || 0, duration);
+    if (window.soundSystem) {
+      try {
+        window.soundSystem.init();
+        window.soundSystem.resume();
+        if (typeof window.soundSystem.playNitroBurst === 'function') {
+          window.soundSystem.playNitroBurst();
+        } else if (typeof window.soundSystem.playCoin === 'function') {
+          window.soundSystem.playCoin();
+        }
+      } catch (e) {}
+    }
+  }
+
+  showGarageToast(message) {
+    const toast = document.getElementById('mw-garage-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.remove('hidden', 'show');
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    clearTimeout(this._garageToastTimer);
+    this._garageToastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.classList.add('hidden'), 260);
+    }, 2200);
   }
 
   updateGarageView() {
+    const idx = window.carManager.currentCarIndex;
+    const cars = window.carManager.cars;
     const car = window.carManager.getCurrentCar();
     const stats = window.carManager.getEffectiveStats(car);
 
     const gCoins = document.getElementById('garage-coins-val');
     const cName = document.getElementById('car-name');
     const cClass = document.getElementById('car-class');
+    const cIdxEl = document.getElementById('mw-car-index-label');
+    const cHeatEl = document.getElementById('mw-car-heat-rating');
+    const ratingEl = document.getElementById('mw-overall-rating');
+
     if (gCoins) gCoins.textContent = window.carManager.coins.toLocaleString();
     if (cName) cName.textContent = car.name;
     if (cClass) cClass.textContent = car.category;
+    if (cIdxEl) cIdxEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(cars.length).padStart(2, '0')}`;
+    if (cHeatEl) cHeatEl.textContent = `HEAT LV.${Math.min(5, idx + 1)}`;
+
+    const overall = Math.min(99, Math.round(
+      (stats.topSpeed / 280) * 35 +
+      (stats.accel / 12) * 25 +
+      (stats.handling / 12) * 25 +
+      (stats.nitro / 14) * 15
+    ));
+    if (ratingEl) ratingEl.textContent = `RATING ${overall}`;
 
     this.setStatBar('stat-speed', stats.topSpeed, 280, `${Math.floor(stats.topSpeed)} km/h`);
     this.setStatBar('stat-accel', stats.accel, 12, `${stats.accel.toFixed(1)}`);
@@ -3157,29 +3448,88 @@ class GameEngine {
     const actionBtn = document.getElementById('garage-action-btn');
     if (actionBtn) {
       if (car.isUnlocked) {
-        actionBtn.textContent = 'انتخاب شده ✓';
-        actionBtn.style.background = 'linear-gradient(90deg, #00ff88, #00d0ff)';
+        actionBtn.textContent = '✓ خودروی فعال انتخاب شده';
+        actionBtn.classList.remove('is-locked');
+        actionBtn.classList.add('is-owned');
       } else {
-        actionBtn.textContent = `خرید ماشین (${car.price.toLocaleString()} سکه)`;
-        actionBtn.style.background = window.carManager.coins >= car.price
-          ? 'linear-gradient(90deg, #ffe600, #ff8800)'
-          : 'rgba(255,255,255,0.2)';
+        actionBtn.textContent = `🔓 خرید خودرو (${car.price.toLocaleString()} سکه)`;
+        actionBtn.classList.add('is-locked');
+        actionBtn.classList.remove('is-owned');
+        actionBtn.disabled = window.carManager.coins < car.price;
       }
+      if (car.isUnlocked) actionBtn.disabled = false;
     }
 
+    this.renderGarageFilmstrip();
     this.syncPaletteActiveStates(car);
     this.renderCarPreview();
+  }
+
+  renderGarageFilmstrip() {
+    const strip = document.getElementById('mw-garage-filmstrip');
+    if (!strip) return;
+    const cars = window.carManager.cars;
+    const activeIdx = window.carManager.currentCarIndex;
+    strip.innerHTML = '';
+
+    cars.forEach((c, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mw-film-card${i === activeIdx ? ' active' : ''}${c.isUnlocked ? ' owned' : ' locked'}`;
+      btn.innerHTML = `
+        <span class="mw-film-num">0${i + 1}</span>
+        <span class="mw-film-name">${c.name}</span>
+        <span class="mw-film-meta">${c.isUnlocked ? 'آماده ✓' : `${c.price.toLocaleString()} 💰`}</span>
+      `;
+      btn.onclick = () => {
+        if (window.carManager.currentCarIndex !== i) {
+          window.carManager.currentCarIndex = i;
+          this.triggerGarageFlash();
+          this.updateGarageView();
+        }
+      };
+      strip.appendChild(btn);
+    });
+  }
+
+  renderGarageSpecialParts() {
+    const container = document.getElementById('garage-special-parts');
+    if (!container) return;
+    const catalog = window.missionManager?.specialPartsCatalog || [];
+    const unlocked = window.missionManager?.unlockedParts || [];
+
+    if (!catalog.length) {
+      container.innerHTML = '<div class="mw-part-empty">قطعات ویژه پس از تکمیل مأموریت‌های روزانه و هفتگی اینجا نمایش داده می‌شوند.</div>';
+      return;
+    }
+
+    container.innerHTML = catalog.map(part => {
+      const isOwned = unlocked.includes(part.id);
+      return `
+        <div class="mw-part-row ${isOwned ? 'owned' : 'locked'}">
+          <div class="mw-part-main">
+            <span class="mw-part-name">${part.icon || '⚡'} ${part.name}</span>
+            <span class="mw-part-desc">${part.desc || ''}</span>
+          </div>
+          <span class="mw-part-state">${isOwned ? 'نصب شده ✓' : 'قفل'}</span>
+        </div>
+      `;
+    }).join('');
   }
 
   syncPaletteActiveStates(car) {
     const activePaint = window.carManager.getCarColor(car.id);
     const activeGlow = window.carManager.getCarUnderglow(car.id);
+    const activeVinyl = window.carManager.getCarVinyl(car.id);
 
     document.querySelectorAll('#paint-palette .color-dot').forEach(dot => {
       dot.classList.toggle('active', dot.dataset.color === activePaint);
     });
     document.querySelectorAll('#underglow-palette .color-dot').forEach(dot => {
       dot.classList.toggle('active', dot.dataset.color === activeGlow);
+    });
+    document.querySelectorAll('#vinyl-palette .mw-vinyl-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vinyl === activeVinyl);
     });
   }
 
@@ -3196,25 +3546,37 @@ class GameEngine {
 
   updateUpgradeButton(btnId, carId, statKey) {
     const btn = document.getElementById(btnId);
-    if (!btn) return;
+    const pipsEl = document.getElementById(`pips-${statKey}`);
     const cost = window.carManager.getUpgradeCost(carId, statKey);
     const level = window.carManager.getUpgradeLevel(carId, statKey);
 
+    if (pipsEl) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="mw-pip${i <= level ? ' filled' : ''}"></span>`;
+      }
+      pipsEl.innerHTML = html;
+    }
+
+    if (!btn) return;
     btn.onclick = () => {
       if (window.carManager.upgradeStat(carId, statKey)) {
         window.soundSystem.playCoin();
+        this.triggerGarageFlash();
+        this.triggerGarageRev(0.85);
+        this.showGarageToast('⚡ قطعه عملکردی با موفقیت نصب شد!');
         this.updateGarageView();
       }
     };
 
     if (cost === null) {
-      btn.textContent = 'MAX';
+      btn.textContent = 'حداکثر (MAX)';
       btn.disabled = true;
-      btn.style.opacity = 0.5;
+      btn.classList.add('is-max');
     } else {
-      btn.textContent = `+ (${cost} $) [Lv ${level}/5]`;
+      btn.textContent = `ارتقا · ${cost} 💰`;
       btn.disabled = window.carManager.coins < cost;
-      btn.style.opacity = window.carManager.coins >= cost ? 1 : 0.6;
+      btn.classList.remove('is-max');
     }
   }
 
@@ -3222,44 +3584,116 @@ class GameEngine {
     const canvas = document.getElementById('car-preview-canvas');
     if (!canvas || canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
 
-    const targetW = canvas.clientWidth * 2;
-    const targetH = canvas.clientHeight * 2;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const targetW = Math.round(w * dpr);
+    const targetH = Math.round(h * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
     }
 
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
-    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-
-    // Sleek neon showroom pad beneath the car
-    const cx = canvas.clientWidth * 0.5;
-    const cy = canvas.clientHeight * 0.52;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(0, 242, 255, 0.25)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 52, 66, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
 
     const car = window.carManager.getCurrentCar();
     const color = window.carManager.getCarColor(car.id);
     const underglow = window.carManager.getCarUnderglow(car.id);
+    const vinyl = window.carManager.getCarVinyl(car.id);
+    const spin = this.garageSpinAngle || 0;
+    const isRevving = (this.garageRevTimer || 0) > 0;
+    const cx = w * 0.5;
+    const cy = h * 0.60;
+    const padRx = Math.min(w * 0.34, 170);
+    const padRy = Math.min(h * 0.32, 112);
 
-    drawCar(ctx, cx, cy, car.width * 1.28, car.length * 1.28, color, {
+    // 1. Warm Most Wanted overhead volumetric floodlight cone
+    ctx.save();
+    const beamGrad = ctx.createRadialGradient(cx, cy - padRy * 0.7, 12, cx, cy, padRx * 1.35);
+    beamGrad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+    beamGrad.addColorStop(0.55, 'rgba(245, 158, 11, 0.06)');
+    beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Industrial Steel Rotating Turntable Platform
+    ctx.translate(cx, cy);
+    const floorGlow = ctx.createRadialGradient(0, 0, 14, 0, 0, padRx);
+    floorGlow.addColorStop(0, underglow && underglow !== 'none' ? `${underglow}55` : 'rgba(245, 158, 11, 0.25)');
+    floorGlow.addColorStop(0.65, 'rgba(15, 18, 24, 0.78)');
+    floorGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = floorGlow;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, padRx, padRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer steel ring
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, padRx * 0.88, padRy * 0.88, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating dashed mechanical turntable ring
+    ctx.save();
+    ctx.scale(1, padRy / padRx);
+    ctx.rotate(spin);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([14, 18]);
+    ctx.beginPath();
+    ctx.arc(0, 0, padRx * 0.74, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Crosshairs on turntable floor
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.22)';
+    ctx.lineWidth = 1.2;
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * padRx * 0.35, Math.sin(a) * padRx * 0.35);
+      ctx.lineTo(Math.cos(a) * padRx * 0.86, Math.sin(a) * padRx * 0.86);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Exhaust Smoke Particles when Revving
+    if (this.garageSmoke && this.garageSmoke.length > 0) {
+      ctx.save();
+      ctx.rotate(spin);
+      for (const p of this.garageSmoke) {
+        ctx.fillStyle = `rgba(226, 232, 240, ${Math.max(0, p.alpha * 0.48).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4. Car Vibration on Engine Rev + Smooth Turntable Rotation
+    const revShakeX = isRevving ? (Math.random() - 0.5) * 2.8 : 0;
+    const revShakeY = isRevving ? (Math.random() - 0.5) * 2.8 : 0;
+    const carScale = Math.min(2.15, Math.max(1.5, Math.min(w, h) / 175));
+
+    ctx.translate(revShakeX, revShakeY);
+    drawCar(ctx, 0, 0, car.width * carScale, car.length * carScale, color, {
       defaultColor: car.defaultColor,
       underglow: underglow,
+      vinyl: vinyl,
       isBraking: false,
-      hasNitro: true,
+      hasNitro: isRevving,
       style: car.style,
       spriteKey: car.spriteKey,
       headlights: true,
+      steerAngle: spin,
       isPolice: car.style === 'police',
       policeStrobe: Date.now() * 0.01,
       lowSpec: false
     });
+    ctx.restore();
   }
 
   renderColorPalettes() {
@@ -3274,6 +3708,7 @@ class GameEngine {
         dot.onclick = () => {
           const car = window.carManager.getCurrentCar();
           window.carManager.setCarColor(car.id, color);
+          this.triggerGarageFlash();
           this.updateGarageView();
         };
         paintContainer.appendChild(dot);
@@ -3297,6 +3732,25 @@ class GameEngine {
           this.updateGarageView();
         };
         underglowContainer.appendChild(dot);
+      });
+    }
+
+    const vinylContainer = document.getElementById('vinyl-palette');
+    if (vinylContainer && typeof AVAILABLE_VINYLS !== 'undefined') {
+      vinylContainer.innerHTML = '';
+      AVAILABLE_VINYLS.forEach(v => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mw-vinyl-btn';
+        btn.dataset.vinyl = v.id;
+        btn.innerHTML = `<span class="mw-vinyl-swatch" style="background:${v.accent}"></span><span>${v.name}</span>`;
+        btn.onclick = () => {
+          const car = window.carManager.getCurrentCar();
+          window.carManager.setCarVinyl(car.id, v.id);
+          this.triggerGarageFlash();
+          this.updateGarageView();
+        };
+        vinylContainer.appendChild(btn);
       });
     }
   }
